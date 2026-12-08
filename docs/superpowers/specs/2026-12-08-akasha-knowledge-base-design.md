@@ -21,6 +21,7 @@
 - RAG 智能问答
 - 大规模内容生产（作为下一阶段独立任务）
 - 移动端 App
+- 动画编辑器 / Manim 等生成流水线（可离线制作素材后提交）
 
 ## 2. 总体架构
 
@@ -50,7 +51,9 @@
 ```text
 akasha-knowledge-base/
 ├── content/                          # 唯一内容源
-│   └── <domain>/<topic>/<concept>.md
+│   └── <domain>/<topic>/
+│       ├── <concept>.md
+│       └── assets/                   # 可选：该主题的图片/动画资源
 ├── ontology/
 │   ├── domains.yaml                  # 领域 → 主题树
 │   └── relations.yaml                # 关系类型定义
@@ -59,6 +62,7 @@ akasha-knowledge-base/
 │   └── assets/
 │       ├── app.js                    # 路由、页面渲染、数据加载
 │       ├── graph.js                  # 图谱视图
+│       ├── anim.js                   # 分步动画播放器
 │       ├── style.css
 │       └── vendor/                   # cytoscape / marked / dompurify / fuse 本地副本
 ├── tools/
@@ -259,8 +263,60 @@ Serial、Parallel、CMS、G1、ZGC……
 4. 关系目标必须是已存在的 concept id，不允许悬空引用。
 5. 关系不允许自引用；无向关系去重。
 6. front matter 必须能被 YAML 解析，正文不能为空。
+7. 图片/视频等本地资源引用必须存在，且位于当前主题的 `assets/` 目录内。
+8. 正文禁止出现 `<script>` 或 `on*` 事件属性。
+9. 单个媒体资源超过 5MB 输出警告，超过 20MB 构建失败。
+10. `[data-anim]` 容器至少包含一个 `[data-step]`，步骤编号从 1 开始且不重复。
 
 错误信息输出 `文件:行/字段 → 原因`，构建以非零码退出。
+
+### 5.4 动画与媒体
+
+支持以下三类动画，按知识点需要选择。
+
+**A. 媒体动画（成品文件）**
+
+- 格式优先级：动画 SVG（文本、可缩放、可 diff）→ WebP / MP4（H.264）→ GIF（仅兼容旧素材）
+- 图片引用：`![垃圾回收流程](assets/gc-flow.svg)`
+- 视频引用：
+
+```html
+<video controls loop muted playsinline preload="metadata">
+  <source src="assets/tcp-handshake.mp4" type="video/mp4">
+</video>
+```
+
+- 媒体文件放在当前主题的 `assets/` 目录，Markdown 中使用相对路径；前端渲染时按 `content/<domain>/<topic>/` 解析。
+
+**B. 代码化分步动画（可交互）**
+
+- 用 `[data-anim]` 容器 + `[data-step]` 帧描述，`anim.js` 生成「上一步 / 播放 / 下一步」控制条。
+- 默认逐帧替换；`data-mode="cumulative"` 时累积显示（适合链表逐步构建等场景）。
+- 帧内容可以是 HTML 或内联 SVG；过渡效果使用共享 CSS class，禁止 `<script>`。
+- 示例：
+
+```html
+<figure class="anim" data-anim data-mode="cumulative">
+  <div data-step="1">
+    <svg viewBox="0 0 320 60"><!-- 链表节点 1 --></svg>
+  </div>
+  <div data-step="2">
+    <svg viewBox="0 0 320 60"><!-- 加入节点 2 --></svg>
+  </div>
+  <figcaption>链表插入过程</figcaption>
+</figure>
+```
+
+**C. 纯 CSS/SVG 自动动画**
+
+- 允许直接写内联 SVG + CSS 动画，用于循环演示；优先使用共享动画 class。
+- 自定义 `<style>` 必须限定在动画容器作用域内，禁止全局选择器。
+- 必须尊重 `prefers-reduced-motion: reduce`，前端提供全局暂停策略。
+
+**安全与可访问性**
+
+- 正文 HTML 经 DOMPurify 白名单过滤：放行 `svg/g/path/...`、`video/source`、`figure/figcaption` 及 `data-*`；禁止 `script` 与 `on*` 事件属性。
+- 每个动画必须有 `alt` 或 `figcaption` 文字说明；自动播放的视频静音、循环，并提供控制。
 
 ## 6. 构建产物（`_site/data/`）
 
@@ -307,7 +363,7 @@ Serial、Parallel、CMS、G1、ZGC……
 
 `relations.json`：关系类型元数据（id/title/color/directed），供前端图例与样式使用。
 
-`_site/content/**`：构建时复制的原始 Markdown，供知识点页按需 fetch 并渲染。
+`_site/content/**`：构建时复制的原始 Markdown 与 `assets/` 媒体资源，供知识点页按需 fetch 并渲染；资源引用按知识点所在目录解析。
 
 ## 7. 站点设计
 
@@ -328,15 +384,16 @@ Serial、Parallel、CMS、G1、ZGC……
 - 图谱：节点按类型着色；点击节点跳转详情；悬停/选中高亮邻接节点与边；按领域筛选；支持缩放拖拽；提供图例。
 - 知识点页：展示前置/相关/对比/应用关系列表与被引用列表（反向关系），局部图谱以当前节点为中心。
 - 搜索：Fuse.js 匹配 title / tags / summary / body，结果高亮关键词并跳转。
+- 动画：分步动画渲染为播放器（上一步/播放/下一步，支持键盘操作）；纯 CSS/SVG 自动动画在 `prefers-reduced-motion` 下暂停。
 - 响应式布局，支持浅色/深色（`prefers-color-scheme`）。
 
 ### 7.3 技术选型
 
-- 原生 JavaScript（ES Modules），无框架、无 npm 构建。
+- 原生 JavaScript（ES Modules），无框架、无 npm 构建；`app.js` 负责路由与渲染，`anim.js` 负责分步动画播放器。
 - Cytoscape.js：图谱渲染与交互；首屏布局使用内置 `cose`。
 - marked：Markdown 渲染；DOMPurify：HTML 消毒。
 - Fuse.js：客户端全文搜索。
-- 以上库以本地文件形式存放于 `site/assets/vendor/`，不依赖 CDN。
+- 以上库以本地文件形式存放于 `site/assets/vendor/`，不依赖 CDN；版本固定在 `site/assets/vendor/README.md` 中记录。
 
 ## 8. 构建与部署
 
@@ -370,7 +427,8 @@ Serial、Parallel、CMS、G1、ZGC……
 
 - 完整链路：本体配置、构建脚本、前端站点、Actions 部署
 - 样例内容：4 个领域（Java / Python / MySQL / 运维）× 3 个主题 × 每主题 4 个知识点 ≈ 48 个知识点，另含领域/主题节点
-- 样例内容用于验证结构、广度与可视化效果，不追求内容完备
+- 其中至少 2 个知识点带演示动画：1 个内联 SVG 分步动画、1 个媒体动画（动画 SVG 或 MP4）
+- 样例内容用于验证结构、广度、可视化与动画效果，不追求内容完备
 
 ### 9.2 验收标准
 
@@ -380,6 +438,7 @@ Serial、Parallel、CMS、G1、ZGC……
 4. 搜索能命中标题、标签、摘要与正文内容。
 5. 在 GitHub 网页新增/修改一个 content Markdown 并提交，Actions 构建部署成功，线上生效。
 6. 故意制造悬空关系引用时，构建失败且不发布。
+7. 分步动画可用「上一步 / 播放 / 下一步」操作，媒体动画正确加载；`prefers-reduced-motion` 下自动动画不自动播放。
 
 ## 10. 风险与对策
 
@@ -390,6 +449,9 @@ Serial、Parallel、CMS、G1、ZGC……
 | front matter 写错导致发布失败 | 构建严格校验并给出文件级错误；失败不覆盖线上版本 |
 | GitHub Pages 子路径资源失效 | 全部使用相对路径 + hash 路由 |
 | CDN/网络不可用 | 前端依赖全部 vendored 到仓库 |
+| 媒体文件导致仓库膨胀 | 优先文本动画（SVG/代码）；单文件 > 5MB 警告、> 20MB 失败；不使用 Git LFS |
+| 手写 SVG/动画维护成本高 | 提供共享样式与少量可复用示例；复杂动画可离线制作后提交 |
+| 富 HTML 带来 XSS 风险 | DOMPurify 白名单过滤 + 构建时禁止 `script`/`on*` |
 
 ## 11. 演进方向（不在本期）
 
