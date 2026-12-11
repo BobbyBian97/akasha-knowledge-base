@@ -18,6 +18,15 @@ Akasha 个人知识库工程。以领域、主题、知识点组织内容，用�
 
 ```text
 .
+├── content/             # 知识内容，按大门类分目录
+│   ├── frontend/        # 前端
+│   ├── backend/         # 后端
+│   ├── database/        # 数据库
+│   ├── business/        # 业务
+│   ├── ops/             # 运维
+│   ├── architecture/    # 架构
+│   ├── algorithm/       # 算法
+│   └── ai/              # 人工智能
 ├── docs/
 │   └── poster/          # 海报源文件与生成脚本
 ├── vector-database/     # 向量数据库笔记
