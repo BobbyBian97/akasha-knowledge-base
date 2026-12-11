@@ -19,8 +19,7 @@ Akasha 个人知识库工程。以领域、主题、知识点组织内容，用�
 ```text
 .
 ├── docs/
-│   ├── poster/          # 海报源文件与生成脚本
-│   └── superpowers/     # 设计与实施文档
+│   └── poster/          # 海报源文件与生成脚本
 ├── vector-database/     # 向量数据库笔记
 └── README.md
 ```
