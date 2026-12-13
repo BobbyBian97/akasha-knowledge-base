@@ -14,12 +14,17 @@ Akasha 个人知识库工程。以领域、主题、知识点组织内容，用�
 
 ```bash
 python -m venv .venv
-source .venv/Scripts/activate
+source .venv/Scripts/activate  # Windows Git Bash
+# Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m mkdocs serve
 ```
 
 ## 发布
+
+```bash
+cp deploy/deploy.example.json deploy/deploy.local.json
+```
 
 先在 `deploy/deploy.local.json` 填写服务器连接信息（该文件不提交），然后运行：
 

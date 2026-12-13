@@ -158,7 +158,7 @@ server {
         try_files $uri =404;
     }
 
-    location / { return 301 https://$host$request_uri; }
+    location / { return 301 https://akasha.ai-bong.cn$request_uri; }
 }
 
 server {

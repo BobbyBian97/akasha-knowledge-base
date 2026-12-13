@@ -277,6 +277,7 @@ Run:
 
 ```bash
 python -I - <<'EOF'
+import json
 from pathlib import Path
 
 site = Path("_site")
@@ -292,9 +293,10 @@ for rel in expected:
     path = site / rel
     assert path.is_file(), rel
 
-index = (site / "search/search_index.json").read_text(encoding="utf-8")
-assert "向量" in index
-assert "渐进" in index
+index = json.loads((site / "search/search_index.json").read_text(encoding="utf-8"))
+searchable = json.dumps(index, ensure_ascii=False)
+assert "向量" in searchable
+assert "渐进" in searchable
 print("site artifacts OK")
 EOF
 ```
@@ -497,7 +499,8 @@ def remote_deploy_command(config: dict, timestamp: str) -> str:
 def deploy_archive(config: dict, archive_path: Path, timestamp: str) -> None:
     key = paramiko.RSAKey.from_private_key_file(config["key"])
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.load_system_host_keys()
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
     try:
         client.connect(
             config["host"],
@@ -626,7 +629,7 @@ server {
         try_files $uri =404;
     }
 
-    location / { return 301 https://$host$request_uri; }
+    location / { return 301 https://akasha.ai-bong.cn$request_uri; }
 }
 ```
 
@@ -647,7 +650,7 @@ server {
         try_files $uri =404;
     }
 
-    location / { return 301 https://$host$request_uri; }
+    location / { return 301 https://akasha.ai-bong.cn$request_uri; }
 }
 
 server {
@@ -712,12 +715,13 @@ python deploy/deploy.py
 
 ## 一次性开通
 
-1. 备份：`sudo tar -czf /etc/nginx/backups/akasha-$(date +%Y%m%d-%H%M%S).tar.gz -C /etc nginx`
-2. 目录：`sudo mkdir -p /var/www/akasha/releases && sudo chown -R ubuntu:ubuntu /var/www/akasha`
+1. 备份：`sudo mkdir -p /etc/nginx/backups && sudo tar -czf /etc/nginx/backups/akasha-$(date +%Y%m%d-%H%M%S).tar.gz --exclude=nginx/backups -C /etc nginx`
+2. 目录：`sudo mkdir -p /var/www/akasha/releases && sudo chown -R "$(id -un):$(id -gn)" /var/www/akasha`
 3. 上传 `akasha.ai-bong.cn.http.conf` 到 `/etc/nginx/sites-available/akasha-ai-bong`，软链到 `sites-enabled`，`sudo nginx -t && sudo systemctl reload nginx`
-4. 签证书：`sudo certbot certonly --webroot -w /var/www/letsencrypt -d akasha.ai-bong.cn`
-5. 用 `akasha.ai-bong.cn.conf` 覆盖同一 vhost，`sudo nginx -t && sudo systemctl reload nginx`
-6. 首次发布后验证 `curl -I https://akasha.ai-bong.cn/`
+4. ACME webroot 目录：`sudo mkdir -p /var/www/letsencrypt`
+5. 签证书：`sudo certbot certonly --webroot -w /var/www/letsencrypt -d akasha.ai-bong.cn --deploy-hook "systemctl reload nginx"`
+6. 用 `akasha.ai-bong.cn.conf` 覆盖同一 vhost，`sudo nginx -t && sudo systemctl reload nginx`
+7. 首次发布后验证 `curl -I https://akasha.ai-bong.cn/`
 
 ## 回滚
 
@@ -753,7 +757,7 @@ for needle in [
 
 http = Path("deploy/nginx/akasha.ai-bong.cn.http.conf").read_text(encoding="utf-8")
 assert "acme-challenge" in http
-assert "return 301 https://$host$request_uri;" in http
+assert "return 301 https://akasha.ai-bong.cn$request_uri;" in http
 print("nginx templates OK")
 EOF
 ```
@@ -790,7 +794,7 @@ Run:
 cp deploy/deploy.example.json deploy/deploy.local.json
 ```
 
-编辑 `deploy/deploy.local.json`，填入服务器连接信息：`host` / `port` / `key` 取自 AI-Server 项目 `deploy/ssh_run.py` 的 `HOST` / `PORT` / `KEY_PATH`，`user` 使用 `ubuntu`。确认 `git status --short` 不显示该文件。
+编辑 `deploy/deploy.local.json`，填入服务器连接信息：`host` / `port` / `key` 取自 AI-Server 项目 `deploy/ssh_run.py` 的 `HOST` / `PORT` / `KEY_PATH`，`user` 使用部署账户（与 `deploy.local.json` 一致）。确认 `git status --short` 不显示该文件。
 
 - [ ] **Step 2: 备份 nginx 并创建发布目录**
 
@@ -808,7 +812,8 @@ config = json.loads(Path("deploy/deploy.local.json").read_text(encoding="utf-8")
 timestamp = time.strftime("%Y%m%d-%H%M%S")
 key = paramiko.RSAKey.from_private_key_file(config["key"])
 client = paramiko.SSHClient()
-client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.load_system_host_keys()
+client.set_missing_host_key_policy(paramiko.RejectPolicy())
 client.connect(
     config["host"],
     port=int(config["port"]),
@@ -833,14 +838,14 @@ print(run(
 ))
 print(run(
     "sudo mkdir -p /var/www/akasha/releases && "
-    "sudo chown -R ubuntu:ubuntu /var/www/akasha && "
+    "sudo chown -R \"$(id -un):$(id -gn)\" /var/www/akasha && "
     "ls -ld /var/www/akasha /var/www/akasha/releases"
 ))
 client.close()
 EOF
 ```
 
-Expected: 输出 `backup-ok`，并显示 `/var/www/akasha` 属主为 `ubuntu`。
+Expected: 输出 `backup-ok`，并显示 `/var/www/akasha` 属主为部署账户。
 
 - [ ] **Step 3: 启用 HTTP-only vhost**
 
@@ -856,7 +861,8 @@ import paramiko
 config = json.loads(Path("deploy/deploy.local.json").read_text(encoding="utf-8"))
 key = paramiko.RSAKey.from_private_key_file(config["key"])
 client = paramiko.SSHClient()
-client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.load_system_host_keys()
+client.set_missing_host_key_policy(paramiko.RejectPolicy())
 client.connect(
     config["host"],
     port=int(config["port"]),
@@ -902,7 +908,8 @@ import paramiko
 config = json.loads(Path("deploy/deploy.local.json").read_text(encoding="utf-8"))
 key = paramiko.RSAKey.from_private_key_file(config["key"])
 client = paramiko.SSHClient()
-client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.load_system_host_keys()
+client.set_missing_host_key_policy(paramiko.RejectPolicy())
 client.connect(
     config["host"],
     port=int(config["port"]),
@@ -942,7 +949,8 @@ import paramiko
 config = json.loads(Path("deploy/deploy.local.json").read_text(encoding="utf-8"))
 key = paramiko.RSAKey.from_private_key_file(config["key"])
 client = paramiko.SSHClient()
-client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.load_system_host_keys()
+client.set_missing_host_key_policy(paramiko.RejectPolicy())
 client.connect(
     config["host"],
     port=int(config["port"]),
@@ -1069,7 +1077,8 @@ import paramiko
 config = json.loads(Path("deploy/deploy.local.json").read_text(encoding="utf-8"))
 key = paramiko.RSAKey.from_private_key_file(config["key"])
 client = paramiko.SSHClient()
-client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.load_system_host_keys()
+client.set_missing_host_key_policy(paramiko.RejectPolicy())
 client.connect(config["host"], port=int(config["port"]), username=config["user"], pkey=key, timeout=15)
 
 def run(command: str) -> str:
