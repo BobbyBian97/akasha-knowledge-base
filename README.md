@@ -19,6 +19,7 @@ Akasha 个人知识库工程。以领域、主题、知识点组织内容，用�
 ```text
 .
 ├── content/             # 知识内容，按大门类分目录
+│   ├── index.md         # 站点导引页
 │   ├── frontend/        # 前端
 │   ├── backend/         # 后端
 │   ├── database/        # 数据库
@@ -29,6 +30,5 @@ Akasha 个人知识库工程。以领域、主题、知识点组织内容，用�
 │   └── ai/              # 人工智能
 ├── docs/
 │   └── poster/          # 海报源文件与生成脚本
-├── vector-database/     # 向量数据库笔记
 └── README.md
 ```
