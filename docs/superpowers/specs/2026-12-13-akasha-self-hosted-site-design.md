@@ -57,7 +57,8 @@ akasha-knowledge-base/
 │   ├── deploy.py                        # 新增：构建 + 上传 + 切换
 │   ├── deploy.example.json              # 新增：连接配置模板
 │   ├── deploy.local.json                # 本地填写，gitignore
-│   ├── nginx/akasha.ai-bong.cn.conf     # 新增：vhost 模板
+│   ├── nginx/akasha.ai-bong.cn.http.conf # 新增：开通期仅 80 端口模板
+│   ├── nginx/akasha.ai-bong.cn.conf     # 新增：完整 vhost 模板
 │   └── README.md                        # 新增：一次性开通与发布说明
 ├── docs/superpowers/specs/              # 设计文档
 ├── _site/                               # 构建产物，gitignore
@@ -120,9 +121,10 @@ nav:
 ```text
 mkdocs==1.6.1
 mkdocs-material==9.8.2
+paramiko==5.0.0
 ```
 
-本地建议用 `.venv` 安装；`deploy.py` 使用运行它的 Python 解释器调用 `python -m mkdocs build`。
+本地建议用 `.venv` 安装；`deploy.py` 使用运行它的 Python 解释器调用 `python -m mkdocs build`，并通过 paramiko 完成 SFTP 上传与远端命令。`paramiko` 只服务于部署，站点构建本身不需要它。
 
 ## 5. 服务器与 nginx
 
@@ -195,7 +197,7 @@ server {
 1. SSH 登录服务器（连接信息从本地 AI-Server 部署配置获取，不写入本仓库）。
 2. 备份 `/etc/nginx` 到 `/etc/nginx/backups/akasha-<时间戳>/`。
 3. 创建 `/var/www/akasha/releases`，属主为部署用户。
-4. 写入仅 80 端口的 vhost，`nginx -t` 通过后 reload。
+4. 写入仅 80 端口的 vhost（`deploy/nginx/akasha.ai-bong.cn.http.conf`），`nginx -t` 通过后 reload。
 5. `sudo certbot certonly --webroot -w /var/www/letsencrypt -d akasha.ai-bong.cn` 签发证书。
 6. 写入完整 443 vhost，`nginx -t` 通过后 reload。
 7. `curl -I https://akasha.ai-bong.cn/` 验证 200。
