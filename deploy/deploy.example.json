@@ -1,0 +1,8 @@
+{
+  "host": "<server-host>",
+  "port": 22,
+  "user": "<deploy-user>",
+  "key": "<path-to-private-key>",
+  "remote_root": "/var/www/akasha",
+  "site_url": "https://akasha.ai-bong.cn/"
+}
