@@ -19,15 +19,15 @@ Claude Code 在两个时刻装配上下文：
 ### 装配时序
 
 - **会话启动（ALWAYS-ON，总是开启）**
-  - `SETTINGS` | `settings.json`：权限、钩子、环境变量
-  - `MEMORY` | `CLAUDE.md` 与 `rules/`：常驻指令
-  - `PLUGIN` | 插件清单与组件索引
-  - `INDEX` | 技能的 `name` + `description`，子代理的 `name` + `description`
+    - `SETTINGS` | `settings.json`：权限、钩子、环境变量
+    - `MEMORY` | `CLAUDE.md` 与 `rules/`：常驻指令
+    - `PLUGIN` | 插件清单与组件索引
+    - `INDEX` | 技能的 `name` + `description`，子代理的 `name` + `description`
 - **触发之后（ON-DEMAND，按需加载）**
-  - `SKILL` | 技能正文在调用时读取
-  - `AGENT` | 子代理定义在派生时读取
-  - `HOOK` | 工具调用前后、会话事件时执行
-  - `PERMISSION` | 每次工具调用前检查
+    - `SKILL` | 技能正文在调用时读取
+    - `AGENT` | 子代理定义在派生时读取
+    - `HOOK` | 工具调用前后、会话事件时执行
+    - `PERMISSION` | 每次工具调用前检查
 
 ### 形象化理解
 
@@ -65,11 +65,11 @@ Claude Code 里的「规则」不是一种文件。它有多种存放点，加�
 ### 规则文件的三种范围
 
 - **PROJECT 项目规则**
-  - 放在 `.claude/rules/`，随仓库提交，团队每个人都生效。适合写「这个仓库怎么做」。
+    - 放在 `.claude/rules/`，随仓库提交，团队每个人都生效。适合写「这个仓库怎么做」。
 - **PATH-SCOPED 路径规则**
-  - 与项目规则放在同一目录，额外加 `paths` front matter。只处理匹配文件时加载。适合 monorepo 里按包拆分的规则。
+    - 与项目规则放在同一目录，额外加 `paths` front matter。只处理匹配文件时加载。适合 monorepo 里按包拆分的规则。
 - **USER 用户规则**
-  - 放在 `~/.claude/rules/`，每个项目都加载。适合个人工作方式，不要放项目事实。
+    - 放在 `~/.claude/rules/`，每个项目都加载。适合个人工作方式，不要放项目事实。
 
 ### 示例：一个可用的常驻规则
 
