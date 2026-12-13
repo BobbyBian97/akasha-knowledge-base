@@ -73,7 +73,8 @@ def remote_deploy_command(config: dict, timestamp: str) -> str:
 def deploy_archive(config: dict, archive_path: Path, timestamp: str) -> None:
     key = paramiko.RSAKey.from_private_key_file(config["key"])
     client = paramiko.SSHClient()
-    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    client.load_system_host_keys()
+    client.set_missing_host_key_policy(paramiko.RejectPolicy())
     try:
         client.connect(
             config["host"],
@@ -96,7 +97,7 @@ def deploy_archive(config: dict, archive_path: Path, timestamp: str) -> None:
         if code != 0:
             raise SystemExit(f"远端部署失败 (exit {code}): {error.strip() or output.strip()}")
     except (paramiko.SSHException, OSError) as exc:
-        raise SystemExit(f"SSH 部署失败: {exc}") from exc
+        raise SystemExit(f"SSH 部署失败（请确认主机密钥已记录在 known_hosts）: {exc}") from exc
     finally:
         client.close()
 
