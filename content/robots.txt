@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://akasha.ai-bong.cn/sitemap.xml

@@ -1,3 +1,8 @@
+---
+title: Claude Code 上下文装配与规则系统
+description: 拆解 Claude Code 上下文的四类组件与装配时序，以及规则系统的存放点、加载优先级与作用域。
+---
+
 # Claude Code 上下文装配与规则系统
 
 ## 心智模型
@@ -9,12 +14,16 @@ Claude Code 在两个时刻装配上下文：
 
 ### 四类组件
 
+<div class="ak-table" markdown tabindex="0" role="region" aria-label="四类组件对照表">
+
 | 分类 | 描述 | 文件 | 适配场景 |
 |---|---|---|---|
 | Instructions 指令 | 每次会话都在，启动时进入上下文 | `CLAUDE.md`、`.claude/rules/*.md`、`~/.claude/rules/*.md` | 短规则、项目事实、命令和边界 |
 | Skills 技能 | 触发时才装载；启动时只加载 name 和 description | `skills/<name>/SKILL.md` | 多步流程和判断标准 |
 | Agents 子代理 | 主任务派生的独立子任务，拥有独立上下文，可以限制工具、指定模型、隔离工作区 | `agents/<name>.md` | 并行和隔离任务 |
 | Plugins 插件 | 把技能、子代理、命令、钩子打包，安装后带命名空间 | `.claude-plugin/plugin.json` | 团队共享和版本化 |
+
+</div>
 
 ### 装配时序
 
@@ -31,7 +40,7 @@ Claude Code 在两个时刻装配上下文：
 
 ### 形象化理解
 
-![Claude Code 的四个概念：一间后厨的分工，规则常驻、技能按需、代理分身、插件打包](assets/claude-code-four-concepts.png)
+![Claude Code 的四个概念：一间后厨的分工，规则常驻、技能按需、代理分身、插件打包](assets/claude-code-four-concepts.png){ loading=lazy width=1380 height=1014 }
 
 ### 扩展
 
@@ -44,6 +53,8 @@ Claude Code 里的「规则」不是一种文件。它有多种存放点，加�
 
 ### 规则存放点
 
+<div class="ak-table" markdown tabindex="0" role="region" aria-label="规则存放点对照表">
+
 | 存放点 | 作用域 | 加载时机 | 适合写什么 |
 |---|---|---|---|
 | `CLAUDE.md` | 项目 | 启动；子目录版本在进入该目录时加载 | 项目事实、常用命令、硬边界 |
@@ -55,6 +66,8 @@ Claude Code 里的「规则」不是一种文件。它有多种存放点，加�
 | 技能正文 | 项目、用户或插件 | 触发时 | 多步流程、判断标准、输出格式 |
 | 子代理定义 | 项目或插件 | 派生时 | 角色、工具、模型、输出格式 |
 | 钩子与权限 | 项目或用户 | 工具调用或会话事件 | 必须发生的动作、不可越过的边界 |
+
+</div>
 
 ### 加载优先级
 

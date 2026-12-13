@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Akasha motion layer — celestial entrance, scroll reveals, custom cursor
+   Loaded after akasha.css; all motion is transform/opacity only.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Entrance — home hero and article title
+   -------------------------------------------------------------------------- */
+
+@keyframes ak-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ak-chart-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) rotate(-2.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.ak-hero .ak-kicker,
+.ak-hero h1.ak-title,
+.ak-hero p.ak-tagline,
+.ak-hero p.ak-lede,
+.ak-hero .ak-actions {
+  animation: ak-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ak-hero .ak-kicker {
+  animation-delay: 60ms;
+}
+
+.ak-hero h1.ak-title {
+  animation-delay: 120ms;
+}
+
+.ak-hero p.ak-tagline {
+  animation-delay: 190ms;
+}
+
+.ak-hero p.ak-lede {
+  animation-delay: 260ms;
+}
+
+.ak-hero .ak-actions {
+  animation-delay: 330ms;
+}
+
+.ak-hero__art {
+  animation: ak-chart-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 150ms;
+}
+
+.md-content__inner > h1 {
+  animation: ak-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   Scroll reveal — classes are added by JS only when motion is allowed
+   -------------------------------------------------------------------------- */
+
+.ak-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--ak-delay, 0ms);
+}
+
+.ak-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Micro-interactions — tabs, cards, buttons, chart parallax
+   -------------------------------------------------------------------------- */
+
+.md-tabs__link {
+  position: relative;
+}
+
+.md-tabs__link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -0.15rem;
+  left: 0;
+  height: 1px;
+  background: var(--ak-gold-bright);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.md-tabs__link:hover::after,
+.md-tabs__link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Card sheen follows the pointer; off-card by default so touch is untouched. */
+.ak-card {
+  background-image: radial-gradient(
+    20rem circle at var(--ak-mx, 120%) var(--ak-my, 120%),
+    rgba(201, 164, 92, 0.18),
+    transparent 62%
+  );
+}
+
+/* Magnetic buttons: JS writes --ak-mx / --ak-my, CSS only moves the layer. */
+.md-typeset .ak-btn {
+  transform: translate3d(var(--ak-mx, 0px), var(--ak-my, 0px), 0);
+  transition:
+    background-color 180ms,
+    color 180ms,
+    border-color 180ms,
+    transform 180ms;
+}
+
+/* Pointer parallax for the star chart. */
+.ak-hero__art img {
+  --ak-px: 0;
+  --ak-py: 0;
+  transform: translate3d(calc(var(--ak-px) * 12px), calc(var(--ak-py) * 12px), 0) rotate(calc(var(--ak-px) * 1.2deg));
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Celestial cursor — fine pointers only; JS creates the elements
+   -------------------------------------------------------------------------- */
+
+.ak-cursor,
+.ak-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  will-change: translate, scale;
+}
+
+.ak-cursor {
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  margin-left: -5px;
+  background: var(--ak-gold-bright);
+  clip-path: polygon(
+    50% 0%,
+    61% 39%,
+    100% 50%,
+    61% 61%,
+    50% 100%,
+    39% 61%,
+    0% 50%,
+    39% 39%
+  );
+  filter: drop-shadow(0 0 5px rgba(201, 164, 92, 0.65));
+  transition: opacity 180ms, scale 180ms;
+}
+
+.ak-cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  margin-left: -17px;
+  border: 1px solid rgba(167, 123, 45, 0.65);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 164, 92, 0.06),
+    0 0 18px rgba(201, 164, 92, 0.12);
+  transition:
+    opacity 180ms,
+    scale 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms,
+    background-color 220ms;
+}
+
+.ak-cursor.is-visible,
+.ak-cursor-ring.is-visible {
+  opacity: 1;
+}
+
+body[data-md-color-scheme="slate"] .ak-cursor-ring {
+  border-color: rgba(224, 192, 122, 0.8);
+  box-shadow:
+    inset 0 0 0 1px rgba(224, 192, 122, 0.08),
+    0 0 20px rgba(224, 192, 122, 0.18);
+}
+
+.ak-cursor-ring.is-hover {
+  scale: 1.55;
+  border-color: var(--ak-gold);
+  background: rgba(201, 164, 92, 0.1);
+}
+
+.ak-cursor-ring.is-text {
+  scale: 0.5;
+  opacity: 0.3;
+}
+
+.ak-cursor.is-text {
+  opacity: 0;
+}
+
+.ak-cursor-ring.is-down {
+  scale: 0.82;
+}
+
+.ak-cursor.is-down {
+  scale: 0.6;
+}
+
+/* Hide the native arrow only after JS has created the cursor layer. */
+html.ak-cursor-ready,
+html.ak-cursor-ready * {
+  cursor: none !important;
+}
+
+/* Keep familiar text-editing affordances. */
+html.ak-cursor-ready input:not([type="checkbox"]):not([type="radio"]),
+html.ak-cursor-ready textarea,
+html.ak-cursor-ready select,
+html.ak-cursor-ready [contenteditable] {
+  cursor: auto !important;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion, contrast, touch, print
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ak-hero .ak-kicker,
+  .ak-hero h1.ak-title,
+  .ak-hero p.ak-tagline,
+  .ak-hero p.ak-lede,
+  .ak-hero .ak-actions,
+  .ak-hero__art,
+  .md-content__inner > h1 {
+    animation: none;
+  }
+
+  .ak-reveal,
+  .ak-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .ak-hero__art img {
+    transform: none;
+    will-change: auto;
+  }
+
+  .md-typeset .ak-btn {
+    transform: none;
+  }
+
+  .ak-card {
+    background-image: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+  .ak-cursor,
+  .ak-cursor-ring {
+    display: none !important;
+  }
+
+  html.ak-cursor-ready,
+  html.ak-cursor-ready * {
+    cursor: auto !important;
+  }
+}
+
+@media print {
+  .ak-cursor,
+  .ak-cursor-ring {
+    display: none !important;
+  }
+
+  .ak-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
