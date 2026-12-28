@@ -213,6 +213,29 @@ class DecorativeAssetsTests(unittest.TestCase):
         self.assertIn("pointer-events: none", mascot_css)
         self.assertIn("pointer-events: none", meteor_css)
 
+    def test_decoration_enhancements_and_budgets(self):
+        mascot_js = (ROOT / "content" / "assets" / "javascripts" / "akasha-mascot.js").read_text(
+            encoding="utf-8"
+        )
+        meteor_js = (ROOT / "content" / "assets" / "javascripts" / "akasha-meteor.js").read_text(
+            encoding="utf-8"
+        )
+        mascot_css = (ROOT / "content" / "assets" / "stylesheets" / "akasha-mascot.css").read_text(
+            encoding="utf-8"
+        )
+        adr = (ROOT / "docs" / "adr" / "0005-mascot-and-meteor-are-decorative-motion.md").read_text(
+            encoding="utf-8"
+        )
+        for token in ("is-celebrate", "is-blown", "is-happy", "COMBO_CLICKS", "WIND_SPEED"):
+            self.assertIn(token, mascot_js)
+        self.assertIn("width: 128px", mascot_css)
+        self.assertIn("--ak-tassel", mascot_css)
+        for token in ("MAX_TRAILS = 36", "MAX_EMBERS = 240", "BIG_CHANCE", "SPLIT_SPEED", "burst"):
+            self.assertIn(token, meteor_js)
+        self.assertIn("visibilitychange", meteor_js)
+        self.assertIn("36", adr)
+        self.assertIn("240", adr)
+
 
 class OnPageMarkdownTests(unittest.TestCase):
     def setUp(self):

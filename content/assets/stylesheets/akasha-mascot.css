@@ -1,40 +1,61 @@
 /* ==========================================================================
    Akasha — 吉祥物「星灵」
-   内联 SVG 卡通人物：固定右下角，眼睛/头部/身体随鼠标转动，点击与悬停有反应。
+   内联 SVG 卡通人物：固定右下角，眼睛/头部/身体随鼠标转动，带表情与轻量物理。
    纯装饰：不承载状态、不拦截点击、不进入无障碍树；触屏/窄屏隐藏，
    减弱动效与高对比度下保持静态插画。详见 ADR 0005。
    ========================================================================== */
 
 .ak-mascot {
-  --ak-m-robe: #223040;
-  --ak-m-robe-deep: #16202b;
+  --ak-m-robe-hi: #34485c;
+  --ak-m-robe: #223244;
+  --ak-m-robe-low: #14202c;
+  --ak-m-cape-hi: #2a3c4e;
+  --ak-m-cape: #18242f;
+  --ak-m-cape-low: #101a24;
+  --ak-m-cap-hi: #2e4154;
+  --ak-m-cap-low: #141e29;
   --ak-m-trim: #c9a45c;
-  --ak-m-skin: #f7dfc3;
+  --ak-m-trim-bright: #e8ca84;
+  --ak-m-skin: #f8e2c9;
   --ak-m-hair: #2b3948;
+  --ak-m-inner: #f3ead8;
   --ak-m-eye: #fdf8ec;
   --ak-m-eye-edge: #bca682;
   --ak-m-pupil: #1b2430;
   --ak-m-mouth: #8a5238;
   --ak-m-blush: rgba(165, 52, 46, 0.2);
+  --ak-m-lantern: #c9a45c;
+  --ak-m-lantern-core: #fff3c4;
+  --ak-m-boot: #141e28;
   display: none;
   position: fixed;
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 20;
-  width: 112px;
+  width: 128px;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 body[data-md-color-scheme="slate"] .ak-mascot {
-  --ak-m-robe: #2f4155;
-  --ak-m-robe-deep: #1a2633;
+  --ak-m-robe-hi: #4a647d;
+  --ak-m-robe: #31465b;
+  --ak-m-robe-low: #1b2b3a;
+  --ak-m-cape-hi: #2f4457;
+  --ak-m-cape: #1c2b38;
+  --ak-m-cape-low: #121d27;
+  --ak-m-cap-hi: #40566c;
+  --ak-m-cap-low: #1a2835;
   --ak-m-trim: #e0c07a;
+  --ak-m-trim-bright: #f5dd9d;
   --ak-m-hair: #3d5065;
   --ak-m-eye: #fbf3df;
   --ak-m-pupil: #101820;
   --ak-m-eye-edge: #9c8a6a;
+  --ak-m-lantern: #e0c07a;
+  --ak-m-lantern-core: #fff6d6;
+  --ak-m-boot: #0f1820;
 }
 
 @media screen and (any-hover: hover) and (any-pointer: fine) and (min-width: 60em) {
@@ -48,12 +69,51 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   width: 100%;
   height: auto;
   overflow: visible;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 50%;
+  transition: transform 220ms ease;
 }
 
 /* --------------------------------------------------------------------------
-   Palette
+   Palette, gradients and shading
    -------------------------------------------------------------------------- */
+
+.ak-mascot__grad-robe-hi {
+  stop-color: var(--ak-m-robe-hi);
+}
+
+.ak-mascot__grad-robe-mid {
+  stop-color: var(--ak-m-robe);
+}
+
+.ak-mascot__grad-robe-low {
+  stop-color: var(--ak-m-robe-low);
+}
+
+.ak-mascot__grad-cape-hi {
+  stop-color: var(--ak-m-cape-hi);
+}
+
+.ak-mascot__grad-cape-low {
+  stop-color: var(--ak-m-cape-low);
+}
+
+.ak-mascot__grad-cap-hi {
+  stop-color: var(--ak-m-cap-hi);
+}
+
+.ak-mascot__grad-cap-low {
+  stop-color: var(--ak-m-cap-low);
+}
+
+.ak-mascot__grad-halo-in {
+  stop-color: var(--ak-m-lantern-core);
+  stop-opacity: 0.9;
+}
+
+.ak-mascot__grad-halo-out {
+  stop-color: var(--ak-m-trim);
+  stop-opacity: 0;
+}
 
 .ak-mascot__glow {
   fill: var(--ak-m-trim);
@@ -62,12 +122,44 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 
 .ak-mascot__shadow {
   fill: #1e2732;
-  opacity: 0.14;
+  opacity: 0.15;
 }
 
-.ak-mascot__robe,
+.ak-mascot__robe {
+  fill: url(#ak-mascot-robe-fill);
+}
+
+.ak-mascot__cape {
+  fill: url(#ak-mascot-cape-fill);
+  transform-box: view-box;
+  transform-origin: 60px 98px;
+  transform: rotate(calc(var(--ak-sway, 0) * 1deg));
+}
+
+.ak-mascot__cape-trim {
+  fill: none;
+  stroke: var(--ak-m-trim);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.85;
+  transform-box: view-box;
+  transform-origin: 60px 98px;
+  transform: rotate(calc(var(--ak-sway, 0) * 1deg));
+}
+
+.ak-mascot__boot {
+  fill: var(--ak-m-boot);
+  stroke: var(--ak-m-trim);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
 .ak-mascot__sleeve {
   fill: var(--ak-m-robe);
+}
+
+.ak-mascot__inner {
+  fill: var(--ak-m-inner);
 }
 
 .ak-mascot__hand,
@@ -81,7 +173,7 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 }
 
 .ak-mascot__cap-top {
-  fill: var(--ak-m-robe-deep);
+  fill: url(#ak-mascot-cap-fill);
 }
 
 .ak-mascot__trim,
@@ -115,12 +207,128 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 
 .ak-mascot__tassel-bead,
 .ak-mascot__star {
-  fill: var(--ak-m-trim);
+  fill: var(--ak-m-trim-bright);
+}
+
+.ak-mascot__tassel-group {
+  transform-box: view-box;
+  transform-origin: 93px 23px;
+  transform: rotate(calc(var(--ak-tassel, 0) * 1deg));
+}
+
+.ak-mascot__embro polyline {
+  fill: none;
+  stroke: var(--ak-m-trim);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.ak-mascot__embro circle {
+  fill: var(--ak-m-trim-bright);
+  opacity: 0.75;
 }
 
 .ak-mascot__blush {
   fill: var(--ak-m-blush);
+  transition: opacity 180ms ease;
 }
+
+/* Lantern */
+
+.ak-mascot__lantern-group {
+  transform-box: view-box;
+  transform-origin: 25px 118px;
+  transform: rotate(calc((var(--ak-sway, 0) * 0.6 - var(--ak-tassel, 0) * 0.5) * 1deg));
+}
+
+.ak-mascot__lantern-cord,
+.ak-mascot__lantern-tassel {
+  fill: none;
+  stroke: var(--ak-m-trim);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.ak-mascot__lantern-body {
+  fill: var(--ak-m-lantern);
+  stroke: var(--ak-m-trim-bright);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+
+.ak-mascot__lantern-core {
+  fill: var(--ak-m-lantern-core);
+  animation: ak-mascot-lantern-core 3.4s ease-in-out infinite;
+}
+
+.ak-mascot__lantern-halo {
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ak-mascot-lantern-halo 3.4s ease-in-out infinite;
+}
+
+.ak-mascot__lantern-bead {
+  fill: var(--ak-m-trim-bright);
+}
+
+@keyframes ak-mascot-lantern-core {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ak-mascot-lantern-halo {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.14);
+  }
+}
+
+/* Floating companion stars */
+
+.ak-mascot__float-star {
+  fill: var(--ak-m-trim-bright);
+  opacity: 0.65;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ak-mascot-float 4.2s ease-in-out infinite;
+}
+
+.ak-mascot__floaters > g:nth-child(2) .ak-mascot__float-star {
+  animation-delay: -1.3s;
+}
+
+.ak-mascot__floaters > g:nth-child(3) .ak-mascot__float-star {
+  animation-delay: -2.6s;
+}
+
+@keyframes ak-mascot-float {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(-2.4px) scale(0.88);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(2.4px) scale(1.08);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Eyes and mouths
+   -------------------------------------------------------------------------- */
 
 .ak-mascot__sclera {
   fill: var(--ak-m-eye);
@@ -134,7 +342,51 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 
 .ak-mascot__glint {
   fill: #ffffff;
-  opacity: 0.9;
+  opacity: 0.92;
+}
+
+.ak-mascot__eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ak-mascot-blink 5.6s infinite;
+}
+
+@keyframes ak-mascot-blink {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+.ak-mascot__eyes,
+.ak-mascot__eye-happy,
+.ak-mascot__eye-closed,
+.ak-mascot__star-eyes {
+  transition: opacity 120ms ease;
+}
+
+.ak-mascot__eye-happy,
+.ak-mascot__eye-closed,
+.ak-mascot__star-eyes {
+  opacity: 0;
+}
+
+.ak-mascot__eye-happy path,
+.ak-mascot__eye-closed path {
+  fill: none;
+  stroke: var(--ak-m-pupil);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.ak-mascot__star-eye {
+  fill: var(--ak-m-trim-bright);
+  filter: drop-shadow(0 0 3px rgba(201, 164, 92, 0.85));
 }
 
 .ak-mascot__brow {
@@ -142,6 +394,13 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   stroke: var(--ak-m-hair);
   stroke-width: 1.8;
   stroke-linecap: round;
+  transition: transform 180ms ease;
+}
+
+.ak-mascot__brows {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms ease;
 }
 
 .ak-mascot__mouth {
@@ -149,7 +408,7 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   stroke: var(--ak-m-mouth);
   stroke-width: 1.8;
   stroke-linecap: round;
-  transition: opacity 140ms ease;
+  transition: opacity 120ms ease;
 }
 
 .ak-mascot__mouth--o {
@@ -158,11 +417,10 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   opacity: 0;
 }
 
-.ak-mascot__sparkle {
-  fill: var(--ak-m-trim);
+.ak-mascot__mouth--happy {
+  fill: var(--ak-m-mouth);
+  stroke: none;
   opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
 .ak-mascot__zzz text {
@@ -179,8 +437,8 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 
 .ak-mascot__body {
   transform-box: view-box;
-  transform-origin: 60px 148px;
-  transform: rotate(calc(var(--ak-look-x, 0) * 2.4deg));
+  transform-origin: 60px 152px;
+  transform: rotate(calc(var(--ak-look-x, 0) * 2.4deg + var(--ak-scroll-tilt, 0) * 1deg));
 }
 
 .ak-mascot__head {
@@ -207,54 +465,95 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   transform-origin: 77px 100px;
 }
 
-.ak-mascot__svg {
-  transition: transform 220ms ease;
-}
-
 .ak-mascot.is-near .ak-mascot__svg {
   transform: scale(1.035) translateY(-2px);
 }
 
 .ak-mascot.is-near .ak-mascot__arm--right {
-  transform: rotate(-18deg);
-}
-
-.ak-mascot.is-near .ak-mascot__mouth--smile {
-  opacity: 0;
-}
-
-.ak-mascot.is-near .ak-mascot__mouth--o {
-  opacity: 1;
+  transform: rotate(-22deg);
 }
 
 /* --------------------------------------------------------------------------
-   Idle / blink
+   Expression states
    -------------------------------------------------------------------------- */
 
-.ak-mascot__eye {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: ak-mascot-blink 5.6s infinite;
+/* Curious (pointer near) */
+.ak-mascot.is-near .ak-mascot__brows {
+  transform: translateY(-1.6px);
 }
 
-@keyframes ak-mascot-blink {
-  0%,
-  91%,
-  100% {
-    transform: scaleY(1);
-  }
-  94%,
-  96% {
-    transform: scaleY(0.08);
-  }
-}
-
-.ak-mascot.is-idle .ak-mascot__eye {
+.ak-mascot.is-near .ak-mascot__eye {
   animation: none;
-  transform: scaleY(0.1);
-  transition: transform 200ms ease;
+  transform: scale(1.06);
 }
 
+.ak-mascot.is-near .ak-mascot__mouth--smile,
+.ak-mascot.is-near .ak-mascot__mouth--happy,
+.ak-mascot.is-blown .ak-mascot__mouth--smile,
+.ak-mascot.is-blown .ak-mascot__mouth--happy {
+  opacity: 0;
+}
+
+.ak-mascot.is-near .ak-mascot__mouth--o,
+.ak-mascot.is-blown .ak-mascot__mouth--o {
+  opacity: 1;
+}
+
+.ak-mascot.is-near .ak-mascot__blush {
+  opacity: 1;
+}
+
+/* Happy (page click / hop / wave) */
+.ak-mascot.is-happy .ak-mascot__eyes,
+.ak-mascot.is-spin .ak-mascot__eyes,
+.ak-mascot.is-celebrate .ak-mascot__eyes {
+  opacity: 0;
+}
+
+.ak-mascot.is-happy .ak-mascot__eye-happy {
+  opacity: 1;
+}
+
+.ak-mascot.is-happy .ak-mascot__mouth--smile,
+.ak-mascot.is-happy .ak-mascot__mouth--o,
+.ak-mascot.is-spin .ak-mascot__mouth--smile,
+.ak-mascot.is-spin .ak-mascot__mouth--o,
+.ak-mascot.is-celebrate .ak-mascot__mouth--smile,
+.ak-mascot.is-celebrate .ak-mascot__mouth--o {
+  opacity: 0;
+}
+
+.ak-mascot.is-happy .ak-mascot__mouth--happy,
+.ak-mascot.is-spin .ak-mascot__mouth--happy,
+.ak-mascot.is-celebrate .ak-mascot__mouth--happy {
+  opacity: 1;
+}
+
+/* Star eyes (easter egg) */
+.ak-mascot.is-spin .ak-mascot__star-eyes,
+.ak-mascot.is-celebrate .ak-mascot__star-eyes {
+  opacity: 1;
+}
+
+/* Closed / squinting eyes (nod / idle / blown) */
+.ak-mascot.is-nod .ak-mascot__eyes,
+.ak-mascot.is-idle .ak-mascot__eyes,
+.ak-mascot.is-blown .ak-mascot__eyes {
+  opacity: 0;
+}
+
+.ak-mascot.is-nod .ak-mascot__eye-closed,
+.ak-mascot.is-idle .ak-mascot__eye-closed,
+.ak-mascot.is-blown .ak-mascot__eye-closed {
+  opacity: 1;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__blush,
+.ak-mascot.is-spin .ak-mascot__blush {
+  opacity: 1;
+}
+
+/* Idle */
 .ak-mascot.is-idle .ak-mascot__arm--right {
   transform: none;
 }
@@ -296,8 +595,8 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 }
 
 /* --------------------------------------------------------------------------
-   Reactions — hop + wave on page click, nod on interactive hover,
-   spin + sparkles when the mascot itself is clicked
+   Reactions — hop + wave + happy on page click, nod on interactive hover,
+   blown by fast pointer, spin + sparkles / celebrate on mascot clicks
    -------------------------------------------------------------------------- */
 
 .ak-mascot.is-hop .ak-mascot__svg {
@@ -309,7 +608,7 @@ body[data-md-color-scheme="slate"] .ak-mascot {
     transform: translateY(0) scale(1, 1);
   }
   28% {
-    transform: translateY(-14px) scale(0.97, 1.04);
+    transform: translateY(-15px) scale(0.97, 1.04);
   }
   55% {
     transform: translateY(1px) scale(1.03, 0.96);
@@ -363,6 +662,25 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   }
 }
 
+.ak-mascot.is-blown .ak-mascot__svg {
+  animation: ak-mascot-blown 480ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes ak-mascot-blown {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  35% {
+    transform: translate(-5px, -2px) rotate(-7deg) scale(0.98, 1.02);
+  }
+  70% {
+    transform: translate(2px, 0) rotate(2deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
 .ak-mascot.is-spin .ak-mascot__svg {
   animation: ak-mascot-spin 760ms cubic-bezier(0.34, 1.25, 0.64, 1);
 }
@@ -379,8 +697,34 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   }
 }
 
+.ak-mascot.is-celebrate .ak-mascot__svg {
+  animation: ak-mascot-celebrate 1500ms cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+@keyframes ak-mascot-celebrate {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  22% {
+    transform: rotate(185deg) scale(1.09);
+  }
+  50% {
+    transform: rotate(375deg) scale(1.04);
+  }
+  78% {
+    transform: rotate(680deg) scale(1.07);
+  }
+  100% {
+    transform: rotate(720deg) scale(1);
+  }
+}
+
 .ak-mascot.is-spin .ak-mascot__sparkle {
   animation: ak-mascot-sparkle 760ms ease-out;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__sparkle {
+  animation: ak-mascot-sparkle 1100ms ease-out;
 }
 
 .ak-mascot.is-spin .ak-mascot__sparkles > g:nth-child(2) .ak-mascot__sparkle {
@@ -414,6 +758,69 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   }
 }
 
+/* Celebration confetti + sparkle interplay */
+
+.ak-mascot__sparkle {
+  fill: var(--ak-m-trim-bright);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ak-mascot__confetti-star {
+  fill: var(--ak-m-trim-bright);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti-star {
+  animation: ak-mascot-confetti 1350ms ease-out;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(2) .ak-mascot__confetti-star {
+  animation-delay: 60ms;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(3) .ak-mascot__confetti-star {
+  animation-delay: 120ms;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(4) .ak-mascot__confetti-star {
+  animation-delay: 40ms;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(5) .ak-mascot__confetti-star {
+  animation-delay: 160ms;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(6) .ak-mascot__confetti-star {
+  animation-delay: 90ms;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(7) .ak-mascot__confetti-star {
+  animation-delay: 200ms;
+}
+
+.ak-mascot.is-celebrate .ak-mascot__confetti > g:nth-child(8) .ak-mascot__confetti-star {
+  animation-delay: 140ms;
+}
+
+@keyframes ak-mascot-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(var(--ak-cx) * 0.45), calc(var(--ak-cy) * 0.45)) scale(1.05) rotate(60deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ak-cx), var(--ak-cy)) scale(0.9) rotate(180deg);
+  }
+}
+
 /* --------------------------------------------------------------------------
    Static fallback and print
    -------------------------------------------------------------------------- */
@@ -423,14 +830,29 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 .ak-mascot.is-static .ak-mascot__head,
 .ak-mascot.is-static .ak-mascot__pupils,
 .ak-mascot.is-static .ak-mascot__arm,
-.ak-mascot.is-static .ak-mascot__eye {
+.ak-mascot.is-static .ak-mascot__eye,
+.ak-mascot.is-static .ak-mascot__brows,
+.ak-mascot.is-static .ak-mascot__cape,
+.ak-mascot.is-static .ak-mascot__cape-trim,
+.ak-mascot.is-static .ak-mascot__tassel-group,
+.ak-mascot.is-static .ak-mascot__lantern-group {
   animation: none !important;
   transition: none !important;
   transform: none !important;
 }
 
-.ak-mascot.is-static .ak-mascot__mouth--o {
+.ak-mascot.is-static .ak-mascot__mouth--o,
+.ak-mascot.is-static .ak-mascot__mouth--happy,
+.ak-mascot.is-static .ak-mascot__eye-happy,
+.ak-mascot.is-static .ak-mascot__eye-closed,
+.ak-mascot.is-static .ak-mascot__star-eyes,
+.ak-mascot.is-static .ak-mascot__sparkle,
+.ak-mascot.is-static .ak-mascot__confetti-star {
   opacity: 0;
+}
+
+.ak-mascot.is-static .ak-mascot__eyes {
+  opacity: 1;
 }
 
 .ak-mascot.is-static .ak-mascot__mouth--smile {
@@ -445,7 +867,16 @@ body[data-md-color-scheme="slate"] .ak-mascot {
   .ak-mascot__arm,
   .ak-mascot__eye,
   .ak-mascot__zzz text,
-  .ak-mascot__sparkle {
+  .ak-mascot__sparkle,
+  .ak-mascot__confetti-star,
+  .ak-mascot__float-star,
+  .ak-mascot__lantern-halo,
+  .ak-mascot__lantern-core,
+  .ak-mascot__cape,
+  .ak-mascot__cape-trim,
+  .ak-mascot__tassel-group,
+  .ak-mascot__lantern-group,
+  .ak-mascot__brows {
     animation: none !important;
     transition: none !important;
   }
