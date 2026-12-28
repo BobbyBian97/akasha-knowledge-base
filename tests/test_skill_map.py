@@ -405,6 +405,135 @@ class CoreContainerGuideAndDiagramTests(unittest.TestCase):
             self.assertIn(token, spec)
 
 
+class HandsOnAlgorithmGuideTests(unittest.TestCase):
+    """核心容器四篇笔记的手撕算法引导（见 docs/superpowers/specs/2026-12-28-core-container-hands-on-guide-spec.md）。"""
+
+    NOTES = (
+        "arraylist-resize",
+        "hashmap-principles",
+        "hashmap-thread-safety",
+        "linkedhashmap-lru-treemap",
+    )
+    NOTE_DIR = ROOT / "content" / "backend" / "java" / "java-collections"
+    SPEC = (
+        ROOT / "docs" / "superpowers" / "specs"
+        / "2026-12-28-core-container-hands-on-guide-spec.md"
+    )
+
+    def test_notes_have_hands_on_guide_in_expected_position(self):
+        for node_id in self.NOTES:
+            text = (self.NOTE_DIR / f"{node_id}.md").read_text(encoding="utf-8")
+            with self.subTest(node=node_id):
+                self.assertIn("## 手撕算法引导", text)
+                guide_at = text.index("## 手撕算法引导")
+                self.assertLess(text.index("## 核心要点"), guide_at)
+                self.assertLess(guide_at, text.index("## 进阶视角"))
+                for token in (
+                    "**题目**",
+                    "**先讲思路（开口 30 秒）**",
+                    "**第 1 步",
+                    "**易错点**",
+                    "**写完自查**",
+                    "- [ ]",
+                    '??? example "完整参考实现（可直接编译）"',
+                    "完整参考实现",
+                ):
+                    self.assertIn(token, text, node_id)
+                self.assertIn("读「手撕算法引导」", text, node_id)
+
+    def test_hashmap_hands_on_guide_follows_put_animation(self):
+        text = (self.NOTE_DIR / "hashmap-principles.md").read_text(encoding="utf-8")
+        self.assertLess(text.index("## 存放过程动画"), text.index("## 手撕算法引导"))
+
+    def test_guides_cover_expected_algorithms(self):
+        expected = {
+            "arraylist-resize": (
+                "MyArrayList",
+                "implements Iterable<E>",
+                "Arrays.copyOf",
+                "oldCapacity + (oldCapacity >> 1)",
+                "System.arraycopy",
+                "modCount",
+                "expectedModCount",
+                "ConcurrentModificationException",
+                "IllegalStateException",
+            ),
+            "hashmap-principles": (
+                "MyHashMap",
+                "h ^ (h >>> 16)",
+                "(table.length - 1) & h",
+                "(e.hash & oldCap) == 0",
+                "DEFAULT_CAPACITY = 16",
+                "LOAD_FACTOR = 0.75f",
+                "loTail.next = null",
+                "hiTail.next = null",
+                "Objects.equals",
+                "树化",
+            ),
+            "hashmap-thread-safety": (
+                "SegmentedMap",
+                "SEGMENT_COUNT = 16",
+                "ReentrantLock",
+                "ReentrantReadWriteLock",
+                "segmentOf",
+                "finally",
+                "unlock()",
+                "弱一致",
+                "ConcurrentHashMap",
+            ),
+            "linkedhashmap-lru-treemap": (
+                "LRUCache",
+                "HashMap",
+                "moveToHead",
+                "tail.prev",
+                "map.remove(oldest.key)",
+                "LinkedHashMap",
+                "removeEldestEntry",
+                "accessOrder",
+                "TreeMap",
+            ),
+        }
+        for node_id, tokens in expected.items():
+            text = (self.NOTE_DIR / f"{node_id}.md").read_text(encoding="utf-8")
+            for token in tokens:
+                with self.subTest(node=node_id, token=token):
+                    self.assertIn(token, text)
+
+    def test_guides_include_java_blocks_and_runnable_reference(self):
+        import re
+
+        expected_classes = {
+            "arraylist-resize": "MyArrayList",
+            "hashmap-principles": "MyHashMap",
+            "hashmap-thread-safety": "SegmentedMap",
+            "linkedhashmap-lru-treemap": "LRUCache",
+        }
+        for node_id, class_name in expected_classes.items():
+            text = (self.NOTE_DIR / f"{node_id}.md").read_text(encoding="utf-8")
+            with self.subTest(node=node_id):
+                java_fences = re.findall(r"(?m)^\s*```java\s*$", text)
+                self.assertGreaterEqual(len(java_fences), 4)
+                self.assertEqual(text.count("```") % 2, 0)
+                self.assertIn(f"public class {class_name}", text)
+                self.assertIn("public static void main(String[] args)", text)
+                self.assertIn(f'System.out.println("{class_name} OK', text)
+
+    def test_hands_on_guide_spec_is_recorded(self):
+        spec = self.SPEC.read_text(encoding="utf-8")
+        for token in (
+            "## 手撕算法引导",
+            "MyArrayList",
+            "MyHashMap",
+            "SegmentedMap",
+            "LRUCache",
+            "完整参考实现",
+            "javac",
+            "核心容器",
+            "弱一致",
+        ):
+            self.assertIn(token, spec, token)
+
+
 class ImageViewerTests(unittest.TestCase):
     """内容图片预览查看器（Element UI ImageViewer 风格，见 ADR 0007）。"""
 

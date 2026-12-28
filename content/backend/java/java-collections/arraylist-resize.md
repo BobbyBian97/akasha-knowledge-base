@@ -26,7 +26,7 @@ description: 能讲清 1.5 倍扩容与 modCount 校验的源码路径，能在�
 1. 先看图，把「满了 → 1.5 倍新数组 → 整段复制」和「中间插入 → 后面整体右移」两条线走一遍；
 2. 记住四个数字与公式：`1.5 倍` = `old + (old >> 1)`、`10`（首次 add 的默认容量）、`O(1)` 随机访问、`O(n)` 中间增删；
 3. 读「核心要点」，把 `modCount` / `expectedModCount` 的校验和图上 ③ 对上号；
-4. 最后看「进阶视角」和「常见追问」，重点准备「为什么是 1.5 倍」「为什么删倒数第二个有时不抛」「`subList` 和 `Arrays.asList` 的坑」。
+4. 读「手撕算法引导」，把 `MyArrayList` 的扩容和 fail-fast 迭代器动手写一遍；最后看「进阶视角」和「常见追问」，重点准备「为什么是 1.5 倍」「为什么删倒数第二个有时不抛」「`subList` 和 `Arrays.asList` 的坑」。
 
 **读完自测**：
 
@@ -42,6 +42,300 @@ description: 能讲清 1.5 倍扩容与 modCount 校验的源码路径，能在�
 - 中间插入、删除要移动元素，时间复杂度 O(n)；按索引随机访问 O(1)。
 - fail-fast：迭代器比较 `modCount` 与 `expectedModCount`，不一致即抛 `ConcurrentModificationException`；单线程 `for-each` 里 remove 同样会触发。
 - 安全删除用 `Iterator.remove()` 或 `removeIf`；读多写少且需并发的列表用 `CopyOnWriteArrayList`。
+
+## 手撕算法引导
+
+**题目**：手写一个 `MyArrayList<E>`，支持 `add` / `get` / `remove(int)` 和带 fail-fast 校验的 `Iterator`（含 `Iterator.remove()`）。面试官主要看三件事：扩容倍数、移动元素的边界、`modCount` 校验。
+
+先只看题目和每一步的小标题，自己在纸上写；卡住了再往下看代码，最后对照折叠块里的完整实现。
+
+**先讲思路（开口 30 秒）**：
+
+1. 用 `Object[] data` 存元素、`int size` 记有效个数、`int modCount` 记结构性修改次数。
+2. `add` 前先确保容量：空数组首次分配 `10`，之后按 `old + (old >> 1)` 扩为 1.5 倍，用 `Arrays.copyOf` 复制到新数组。
+3. `remove(index)` 把 `index` 之后的元素整体左移一格，把原末尾槽置 `null`，再 `size--`。
+4. 迭代器创建时记下 `expectedModCount = modCount`；`next()` 前核对，不等就抛 `ConcurrentModificationException`；`Iterator.remove()` 删除后要同步 `expectedModCount`。
+
+**第 1 步：字段、构造与 `size()`**
+
+```java
+public class MyArrayList<E> implements Iterable<E> {
+    private Object[] data;
+    private int size;
+    private int modCount;
+
+    public MyArrayList() {
+        this.data = new Object[0]; // 无参构造不分配 10 个槽，首次 add 才扩
+    }
+
+    public int size() {
+        return size;
+    }
+}
+```
+
+**第 2 步：扩容 `ensureCapacity`**
+
+```java
+private void ensureCapacity(int minCapacity) {
+    if (minCapacity <= data.length) {
+        return;
+    }
+    int oldCapacity = data.length;
+    int newCapacity = oldCapacity == 0 ? 10 : oldCapacity + (oldCapacity >> 1);
+    if (newCapacity < minCapacity) {
+        newCapacity = minCapacity;
+    }
+    data = Arrays.copyOf(data, newCapacity);
+}
+```
+
+`minCapacity` 是「这次至少要放下多少元素」，普通 `add` 传 `size + 1`；以后扩展 `addAll` 一次加很多元素时，1.5 倍之后仍不够就由 `newCapacity < minCapacity` 兜底。注意空数组第一次是直接到 `10`，不是 `0 + (0 >> 1)`。
+
+**第 3 步：`add` / `get` / `remove`**
+
+```java
+public boolean add(E e) {
+    ensureCapacity(size + 1);
+    data[size++] = e;
+    modCount++;
+    return true;
+}
+
+@SuppressWarnings("unchecked")
+public E get(int index) {
+    checkIndex(index);
+    return (E) data[index];
+}
+
+public E remove(int index) {
+    checkIndex(index);
+    @SuppressWarnings("unchecked")
+    E old = (E) data[index];
+    int moved = size - index - 1;
+    if (moved > 0) {
+        System.arraycopy(data, index + 1, data, index, moved);
+    }
+    data[--size] = null; // 置空，避免旧对象被数组强引用而无法回收
+    modCount++;
+    return old;
+}
+
+private void checkIndex(int index) {
+    if (index < 0 || index >= size) {
+        throw new IndexOutOfBoundsException("index=" + index + ", size=" + size);
+    }
+}
+```
+
+**第 4 步：fail-fast 迭代器**
+
+```java
+public Iterator<E> iterator() {
+    return new Itr();
+}
+
+private class Itr implements Iterator<E> {
+    private int cursor;
+    private int lastRet = -1;
+    private int expectedModCount = modCount;
+
+    @Override
+    public boolean hasNext() {
+        return cursor != size;
+    }
+
+    @Override
+    public E next() {
+        checkForComodification();
+        if (cursor >= size) {
+            throw new NoSuchElementException();
+        }
+        @SuppressWarnings("unchecked")
+        E e = (E) data[cursor];
+        lastRet = cursor++;
+        return e;
+    }
+
+    @Override
+    public void remove() {
+        if (lastRet < 0) {
+            throw new IllegalStateException();
+        }
+        checkForComodification();
+        MyArrayList.this.remove(lastRet);
+        cursor = lastRet;
+        lastRet = -1;
+        expectedModCount = modCount;
+    }
+
+    private void checkForComodification() {
+        if (modCount != expectedModCount) {
+            throw new ConcurrentModificationException();
+        }
+    }
+}
+```
+
+`remove()` 后把 `cursor` 退回 `lastRet`，是因为左移后下一个元素正好补到了 `lastRet` 这个位置；`lastRet` 置 `-1` 防止连续删两次；`expectedModCount = modCount` 让迭代器自己的删除不会被下一轮 `next()` 误判为并发修改。
+
+**易错点**：
+
+- 遍历用 `size` 不用 `data.length`：容量里的空槽会让遍历多走、`get` 越界。
+- `remove` 的移动个数是 `size - index - 1`，别写成 `size - index`；末尾槽要置 `null`。
+- 迭代器之外直接调用 `list.remove` 不会同步 `expectedModCount`，下一次 `next()` 就抛异常。
+- 删倒数第二个元素有时不抛，是 `hasNext()` 先返回了 `false`、校验根本没执行，不是规则例外。
+
+**写完自查**：
+
+- [ ] 连续 `add` 11 个元素，容量按 `0 → 10 → 15` 变化。
+- [ ] `remove(0)`、`remove(size - 1)`、空列表删除分别得到正确结果或越界异常。
+- [ ] 在 `for-each` 中调用 `list.remove(i)` 删除非末尾元素，下一轮抛 `ConcurrentModificationException`；改用 `it.remove()` 不抛。
+- [ ] 同一迭代器连续调用两次 `remove()` 抛 `IllegalStateException`。
+
+??? example "完整参考实现（可直接编译）"
+
+    ```java
+    import java.util.Arrays;
+    import java.util.ConcurrentModificationException;
+    import java.util.Iterator;
+    import java.util.NoSuchElementException;
+
+    public class MyArrayList<E> implements Iterable<E> {
+        private Object[] data;
+        private int size;
+        private int modCount;
+
+        public MyArrayList() {
+            this.data = new Object[0]; // 无参构造不分配 10 个槽，首次 add 才扩
+        }
+
+        public int size() {
+            return size;
+        }
+
+        public boolean add(E e) {
+            ensureCapacity(size + 1);
+            data[size++] = e;
+            modCount++;
+            return true;
+        }
+
+        @SuppressWarnings("unchecked")
+        public E get(int index) {
+            checkIndex(index);
+            return (E) data[index];
+        }
+
+        public E remove(int index) {
+            checkIndex(index);
+            @SuppressWarnings("unchecked")
+            E old = (E) data[index];
+            int moved = size - index - 1;
+            if (moved > 0) {
+                System.arraycopy(data, index + 1, data, index, moved);
+            }
+            data[--size] = null; // 置空，避免旧对象被数组强引用而无法回收
+            modCount++;
+            return old;
+        }
+
+        public Iterator<E> iterator() {
+            return new Itr();
+        }
+
+        private void ensureCapacity(int minCapacity) {
+            if (minCapacity <= data.length) {
+                return;
+            }
+            int oldCapacity = data.length;
+            int newCapacity = oldCapacity == 0 ? 10 : oldCapacity + (oldCapacity >> 1);
+            if (newCapacity < minCapacity) {
+                newCapacity = minCapacity;
+            }
+            data = Arrays.copyOf(data, newCapacity);
+        }
+
+        private void checkIndex(int index) {
+            if (index < 0 || index >= size) {
+                throw new IndexOutOfBoundsException("index=" + index + ", size=" + size);
+            }
+        }
+
+        private class Itr implements Iterator<E> {
+            private int cursor;
+            private int lastRet = -1;
+            private int expectedModCount = modCount;
+
+            @Override
+            public boolean hasNext() {
+                return cursor != size;
+            }
+
+            @Override
+            public E next() {
+                checkForComodification();
+                if (cursor >= size) {
+                    throw new NoSuchElementException();
+                }
+                @SuppressWarnings("unchecked")
+                E e = (E) data[cursor];
+                lastRet = cursor++;
+                return e;
+            }
+
+            @Override
+            public void remove() {
+                if (lastRet < 0) {
+                    throw new IllegalStateException();
+                }
+                checkForComodification();
+                MyArrayList.this.remove(lastRet);
+                cursor = lastRet;
+                lastRet = -1;
+                expectedModCount = modCount;
+            }
+
+            private void checkForComodification() {
+                if (modCount != expectedModCount) {
+                    throw new ConcurrentModificationException();
+                }
+            }
+        }
+
+        public static void main(String[] args) {
+            MyArrayList<String> list = new MyArrayList<>();
+            for (int i = 0; i < 11; i++) {
+                list.add("e" + i); // 容量 0 -> 10 -> 15
+            }
+            if (list.size() != 11 || !"e10".equals(list.get(10))) {
+                throw new AssertionError("add/get failed");
+            }
+            list.remove(0);
+            if (list.size() != 10 || !"e1".equals(list.get(0))) {
+                throw new AssertionError("remove failed");
+            }
+            Iterator<String> it = list.iterator();
+            while (it.hasNext()) {
+                if ("e5".equals(it.next())) {
+                    it.remove(); // 迭代器删除，不应触发 fail-fast
+                }
+            }
+            if (list.size() != 9) {
+                throw new AssertionError("iterator remove failed");
+            }
+            try {
+                for (String s : list) {
+                    list.add(s); // 遍历中结构性修改，下一轮 next() 抛 CME
+                }
+                throw new AssertionError("expected ConcurrentModificationException");
+            } catch (ConcurrentModificationException expected) {
+                // 预期
+            }
+            System.out.println("MyArrayList OK");
+        }
+    }
+    ```
 
 ## 进阶视角
 

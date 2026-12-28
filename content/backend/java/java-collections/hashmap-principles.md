@@ -26,7 +26,7 @@ description: 能讲透哈希扰动、树化阈值与扩容拆分的取舍，并�
 1. 先看图，把「key → 桶下标 → 桶里排队或成树 → 超 0.75 翻倍」这条主线顺一遍；
 2. 记住六个数字：`16`（默认容量，第一次 put 才分配）、`0.75`（负载因子）、`8 / 6`（树化与退化阈值）、`64`（树化要求的最小容量）、`2 倍`（每次扩容的倍数）；
 3. 读「核心要点」，再点开下方「存放过程动画」，把 `put` 的每一步和图上 ① → ② 的流程对上号；
-4. 最后看「进阶视角」和「常见追问」，重点准备「容量为什么是 2 的幂」「8 和 64 是什么关系」「扩容时怎么拆链」。
+4. 读「手撕算法引导」，不看答案先把 `put` / `get` / 扩容拆分写一遍；最后看「进阶视角」和「常见追问」，重点准备「容量为什么是 2 的幂」「8 和 64 是什么关系」「扩容时怎么拆链」。
 
 **读完自测**：
 
@@ -50,6 +50,385 @@ description: 能讲透哈希扰动、树化阈值与扩容拆分的取舍，并�
 <div class="ak-hm-demo" data-ak-hashmap-demo>
   <p class="ak-hm-demo__fallback">存放过程动画需要 JavaScript；静态流程可看上方知识图。</p>
 </div>
+
+## 手撕算法引导
+
+**题目**：手写一个简化版 `MyHashMap<K, V>`：默认容量 16、负载因子 0.75，支持 `put` / `get` / `remove`；冲突用链表尾插；容量翻倍时按 `hash & oldCap` 拆分链表。红黑树不要求默写，但被追问时要能说清树化阈值。
+
+先只看题目和每一步的小标题，自己在纸上写；卡住了再往下看代码，最后对照折叠块里的完整实现。
+
+**先讲思路（开口 30 秒）**：
+
+1. 用桶数组 `Node<K, V>[] table` 存链表头；每个节点保存 `hash`、`key`、`value`、`next`。
+2. 计算 hash：key 为 `null` 时取 `0`，否则取 `key.hashCode()`，再做扰动 `h ^ (h >>> 16)`。
+3. `put`：用 `(table.length - 1) & hash` 定位桶；空桶直接放新节点；否则沿链依次比较 `hash` 与 `equals`，相同就覆盖 value，不同就尾插；最后 `++size > threshold` 时扩容。
+4. 扩容：容量翻倍，把每条旧链按 `(e.hash & oldCap) == 0` 拆成 lo（留在原位）和 hi（后移 `oldCap`）两条链，不需要重新计算 hash。
+
+**第 1 步：节点、字段与 `hash`**
+
+```java
+static final class Node<K, V> {
+    final int hash;
+    final K key;
+    V value;
+    Node<K, V> next;
+
+    Node(int hash, K key, V value, Node<K, V> next) {
+        this.hash = hash;
+        this.key = key;
+        this.value = value;
+        this.next = next;
+    }
+}
+
+private static final int DEFAULT_CAPACITY = 16;
+private static final float LOAD_FACTOR = 0.75f;
+
+private Node<K, V>[] table;
+private int size;
+private int threshold;
+
+static int hash(Object key) {
+    int h = key == null ? 0 : key.hashCode();
+    return h ^ (h >>> 16);
+}
+```
+
+`table` 延迟到第一次 `put` 才分配；`threshold = capacity * 0.75`，容量 16 时第一次扩容发生在第 13 个元素插入后。
+
+**第 2 步：`resize`（初始化与拆分）**
+
+```java
+@SuppressWarnings("unchecked")
+private void resize() {
+    int oldCap = table == null ? 0 : table.length;
+    int newCap = oldCap == 0 ? DEFAULT_CAPACITY : oldCap << 1;
+    Node<K, V>[] newTable = (Node<K, V>[]) new Node[newCap];
+    if (oldCap > 0) {
+        for (int i = 0; i < oldCap; i++) {
+            Node<K, V> loHead = null, loTail = null;
+            Node<K, V> hiHead = null, hiTail = null;
+            for (Node<K, V> e = table[i]; e != null; e = e.next) {
+                if ((e.hash & oldCap) == 0) {
+                    if (loTail == null) {
+                        loHead = e;
+                    } else {
+                        loTail.next = e;
+                    }
+                    loTail = e;
+                } else {
+                    if (hiTail == null) {
+                        hiHead = e;
+                    } else {
+                        hiTail.next = e;
+                    }
+                    hiTail = e;
+                }
+            }
+            if (loTail != null) {
+                loTail.next = null;
+                newTable[i] = loHead;
+            }
+            if (hiTail != null) {
+                hiTail.next = null;
+                newTable[i + oldCap] = hiHead;
+            }
+        }
+    }
+    table = newTable;
+    threshold = (int) (newCap * LOAD_FACTOR);
+}
+```
+
+为什么只看 `hash & oldCap`：容量是 2 的幂，扩容只多出最高那一位参与取模；旧容量 `oldCap = 16` 时，`hash` 的第 5 位为 0 就留在桶 `i`，为 1 就移到桶 `i + 16`。拆分后两条尾节点的 `next` 必须置 `null`，否则尾巴还挂着另一条链的节点。
+
+**第 3 步：`put` / `get` / `remove`**
+
+```java
+public V put(K key, V value) {
+    if (table == null) {
+        resize();
+    }
+    int h = hash(key);
+    int i = (table.length - 1) & h;
+    Node<K, V> head = table[i];
+    if (head == null) {
+        table[i] = new Node<>(h, key, value, null);
+    } else {
+        Node<K, V> e = head;
+        while (true) {
+            if (e.hash == h && Objects.equals(e.key, key)) {
+                V old = e.value;
+                e.value = value;
+                return old;
+            }
+            if (e.next == null) {
+                e.next = new Node<>(h, key, value, null);
+                break;
+            }
+            e = e.next;
+        }
+    }
+    if (++size > threshold) {
+        resize();
+    }
+    return null;
+}
+
+public V get(Object key) {
+    if (table == null) {
+        return null;
+    }
+    int h = hash(key);
+    Node<K, V> e = table[(table.length - 1) & h];
+    while (e != null) {
+        if (e.hash == h && Objects.equals(e.key, key)) {
+            return e.value;
+        }
+        e = e.next;
+    }
+    return null;
+}
+
+public V remove(Object key) {
+    if (table == null) {
+        return null;
+    }
+    int h = hash(key);
+    int i = (table.length - 1) & h;
+    Node<K, V> prev = null;
+    Node<K, V> e = table[i];
+    while (e != null) {
+        if (e.hash == h && Objects.equals(e.key, key)) {
+            if (prev == null) {
+                table[i] = e.next;
+            } else {
+                prev.next = e.next;
+            }
+            size--;
+            return e.value;
+        }
+        prev = e;
+        e = e.next;
+    }
+    return null;
+}
+```
+
+`Objects.equals(e.key, key)` 同时兼容 `null` key；覆盖已有 key 时直接返回旧值，不走 `++size`。`remove` 要单独处理删除头节点的分支。
+
+**第 4 步：树化只答不写**
+
+白板版只写链表就够。被追问时补：JDK8 在「链表长度 ≥ 8 且容量 ≥ 64」时把桶转红黑树；节点数降到 ≤ 6 时退化回链表；容量不足 64 时先扩容。手写红黑树成本太高，面试通常只要把阈值、退化条件和原因讲清。
+
+**易错点**：
+
+- `resize` 拆链后忘记 `loTail.next = null` 或 `hiTail.next = null`：尾节点会继续指向另一条链，可能重复遍历甚至成环。
+- 比较 key 不能只用 `==`：先比 `hash`，再比 `Objects.equals`；只比 `hash` 会把哈希冲突的不同 key 误判为同一个。
+- 覆盖已有 key 时提前 `return old`；如果继续走到 `++size`，`size` 会虚增、扩容也会提前发生。
+- `put` 的扩容条件是插入后 `++size > threshold`；构造时 `threshold` 是 `newCap * 0.75`，不是 `newCap`。
+- `(table.length - 1) & h` 依赖容量为 2 的幂；初始 16、扩容 `<< 1` 不能改坏。
+
+**写完自查**：
+
+- [ ] 连续 `put` 12 个不同 key，容量仍是 16；第 13 个插入后容量变为 32。
+- [ ] 同一个 key 再 `put`：返回旧值、`size` 不变、值已更新。
+- [ ] `hashCode` 分别为 0 和 16 的两个 key 在容量 16 时落在同一桶，扩容到 32 后分别落到桶 `i` 与 `i + 16`，两条链相对顺序不变。
+- [ ] `null` key 可以 `put` / `get` / `remove`，落在 0 号桶。
+- [ ] `remove` 头节点和非头节点都能接回链表，`size` 减 1。
+
+??? example "完整参考实现（可直接编译）"
+
+    ```java
+    import java.util.Objects;
+
+    public class MyHashMap<K, V> {
+        static final class Node<K, V> {
+            final int hash;
+            final K key;
+            V value;
+            Node<K, V> next;
+
+            Node(int hash, K key, V value, Node<K, V> next) {
+                this.hash = hash;
+                this.key = key;
+                this.value = value;
+                this.next = next;
+            }
+        }
+
+        static final class Key {
+            final int hashCode;
+            final String name;
+
+            Key(int hashCode, String name) {
+                this.hashCode = hashCode;
+                this.name = name;
+            }
+
+            @Override
+            public int hashCode() {
+                return hashCode;
+            }
+
+            @Override
+            public boolean equals(Object o) {
+                return o instanceof Key && name.equals(((Key) o).name);
+            }
+        }
+
+        private static final int DEFAULT_CAPACITY = 16;
+        private static final float LOAD_FACTOR = 0.75f;
+
+        private Node<K, V>[] table;
+        private int size;
+        private int threshold;
+
+        static int hash(Object key) {
+            int h = key == null ? 0 : key.hashCode();
+            return h ^ (h >>> 16);
+        }
+
+        public int size() {
+            return size;
+        }
+
+        public V put(K key, V value) {
+            if (table == null) {
+                resize();
+            }
+            int h = hash(key);
+            int i = (table.length - 1) & h;
+            Node<K, V> head = table[i];
+            if (head == null) {
+                table[i] = new Node<>(h, key, value, null);
+            } else {
+                Node<K, V> e = head;
+                while (true) {
+                    if (e.hash == h && Objects.equals(e.key, key)) {
+                        V old = e.value;
+                        e.value = value;
+                        return old;
+                    }
+                    if (e.next == null) {
+                        e.next = new Node<>(h, key, value, null);
+                        break;
+                    }
+                    e = e.next;
+                }
+            }
+            if (++size > threshold) {
+                resize();
+            }
+            return null;
+        }
+
+        public V get(Object key) {
+            if (table == null) {
+                return null;
+            }
+            int h = hash(key);
+            Node<K, V> e = table[(table.length - 1) & h];
+            while (e != null) {
+                if (e.hash == h && Objects.equals(e.key, key)) {
+                    return e.value;
+                }
+                e = e.next;
+            }
+            return null;
+        }
+
+        public V remove(Object key) {
+            if (table == null) {
+                return null;
+            }
+            int h = hash(key);
+            int i = (table.length - 1) & h;
+            Node<K, V> prev = null;
+            Node<K, V> e = table[i];
+            while (e != null) {
+                if (e.hash == h && Objects.equals(e.key, key)) {
+                    if (prev == null) {
+                        table[i] = e.next;
+                    } else {
+                        prev.next = e.next;
+                    }
+                    size--;
+                    return e.value;
+                }
+                prev = e;
+                e = e.next;
+            }
+            return null;
+        }
+
+        @SuppressWarnings("unchecked")
+        private void resize() {
+            int oldCap = table == null ? 0 : table.length;
+            int newCap = oldCap == 0 ? DEFAULT_CAPACITY : oldCap << 1;
+            Node<K, V>[] newTable = (Node<K, V>[]) new Node[newCap];
+            if (oldCap > 0) {
+                for (int i = 0; i < oldCap; i++) {
+                    Node<K, V> loHead = null, loTail = null;
+                    Node<K, V> hiHead = null, hiTail = null;
+                    for (Node<K, V> e = table[i]; e != null; e = e.next) {
+                        if ((e.hash & oldCap) == 0) {
+                            if (loTail == null) {
+                                loHead = e;
+                            } else {
+                                loTail.next = e;
+                            }
+                            loTail = e;
+                        } else {
+                            if (hiTail == null) {
+                                hiHead = e;
+                            } else {
+                                hiTail.next = e;
+                            }
+                            hiTail = e;
+                        }
+                    }
+                    if (loTail != null) {
+                        loTail.next = null;
+                        newTable[i] = loHead;
+                    }
+                    if (hiTail != null) {
+                        hiTail.next = null;
+                        newTable[i + oldCap] = hiHead;
+                    }
+                }
+            }
+            table = newTable;
+            threshold = (int) (newCap * LOAD_FACTOR);
+        }
+
+        public static void main(String[] args) {
+            MyHashMap<Object, Integer> map = new MyHashMap<>();
+            Key a = new Key(0, "a");
+            Key b = new Key(16, "b");
+            map.put(a, 1);
+            map.put(b, 2);
+            map.put(null, 0);
+            for (int i = 0; i < 10; i++) {
+                map.put("k" + i, i); // 第 13 个元素触发 16 -> 32 扩容
+            }
+            if (map.size() != 13 || map.get(a) != 1 || map.get(b) != 2 || map.get(null) != 0) {
+                throw new AssertionError("resize split failed");
+            }
+            map.put("k0", 100);
+            if (map.size() != 13 || map.get("k0") != 100) {
+                throw new AssertionError("overwrite failed");
+            }
+            if (map.remove("k1") != 1 || map.get("k1") != null || map.size() != 12) {
+                throw new AssertionError("remove failed");
+            }
+            if (map.remove(a) != 1 || map.get(a) != null) {
+                throw new AssertionError("remove head failed");
+            }
+            System.out.println("MyHashMap OK, size=" + map.size());
+        }
+    }
+    ```
 
 ## 进阶视角
 
