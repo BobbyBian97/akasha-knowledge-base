@@ -714,6 +714,58 @@ class StructuredExpressionNodeTests(unittest.TestCase):
             self.assertIn(token, spec, token)
 
 
+class HashSpreadExplanationTests(unittest.TestCase):
+    """HashMap 笔记的「哈希扰动详解」小节。"""
+
+    NOTE = (
+        ROOT / "content" / "backend" / "java" / "java-collections" / "hashmap-principles.md"
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = cls.NOTE.read_text(encoding="utf-8")
+        cls.section = cls.text[
+            cls.text.index("## 哈希扰动详解"):cls.text.index("## 存放过程动画")
+        ]
+
+    def test_section_sits_between_core_points_and_put_animation(self):
+        self.assertLess(self.text.index("## 核心要点"), self.text.index("## 哈希扰动详解"))
+        self.assertLess(self.text.index("## 哈希扰动详解"), self.text.index("## 存放过程动画"))
+        self.assertLess(self.text.index("## 存放过程动画"), self.text.index("## 手撕算法引导"))
+
+    def test_section_covers_spread_mechanics_and_examples(self):
+        for token in (
+            "h ^ (h >>> 16)",
+            "static final int hash(Object key)",
+            ">>>",
+            "为什么是无符号右移",
+            "为什么是异或",
+            "0x12345678",
+            "0x1234444C",
+            "0x00010001",
+            "0x00010000",
+            "0x00020002",
+            "Node.hash",
+            "e.hash & oldCap",
+            "JDK7",
+            "JDK8",
+            "h >>> 20",
+            "面试 30 秒答法",
+            "扰动不是万能的",
+        ):
+            self.assertIn(token, self.section, token)
+
+    def test_reading_route_self_test_and_faq_mention_spread(self):
+        route = self.text[self.text.index("**阅读路线**"):self.text.index("## 核心要点")]
+        self.assertIn("哈希扰动详解", route)
+        self.assertNotIn("资深", self.text)
+        self.assertGreaterEqual(self.text.count('??? question "'), 3)
+        self.assertIn("为什么 `HashMap` 不直接用 `hashCode()` 算下标", self.text)
+        self.assertIn("扰动为什么用 `>>>` 而不是 `>>`", self.text)
+        self.assertIn("扰动能保证不冲突吗", self.text)
+        self.assertIn("JDK7 和 JDK8 的扰动有什么不同", self.text)
+
+
 class ImageViewerTests(unittest.TestCase):
     """内容图片预览查看器（Element UI ImageViewer 风格，见 ADR 0007）。"""
 
