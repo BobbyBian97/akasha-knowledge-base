@@ -14,7 +14,7 @@ description: 能解释 Reactor 背压模型与阻塞调用的坑，并能判断�
 - 缺点：调试与堆栈追踪难、生态中阻塞驱动需桥接（`Mono.fromCallable().subscribeOn(Schedulers.boundedElastic())`）、与阻塞式 Spring Security/事务/JDBC 不兼容需用 R2DBC 等。
 - 不要在事件循环线程（Netty event loop）中执行阻塞操作：会卡住所有请求；必要时隔离到 boundedElastic 调度器。
 
-## 资深视角
+## 进阶视角
 
 - 绝大多数业务（CRUD + 常规 RPC）用 MVC + 虚拟线程或合理线程池已经足够；WebFlux 的收益集中在网关、流式推送、代理转发、大量慢客户端连接场景。
 - Spring Cloud Gateway 基于 WebFlux，编写过滤器时避免阻塞调用是常见坑。

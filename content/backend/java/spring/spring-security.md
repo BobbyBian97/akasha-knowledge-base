@@ -14,7 +14,7 @@ description: 能讲清过滤器链、认证管理器与授权决策流程，并�
 - 授权：`AuthorizationManager` / 方法级 `@PreAuthorize`、`@PostAuthorize`、角色与权限（ROLE_ / SCOPE_ 前缀）。
 - 无状态 API 常用 JWT：自定义 OncePerRequestFilter 解析 token 设置 SecurityContext，配置 `SessionCreationPolicy.STATELESS`；OAuth2 / OIDC 用 `spring-boot-starter-oauth2-resource-server` 校验 JWT。
 
-## 资深视角
+## 进阶视角
 
 - 认证失败（401）与授权失败（403）要区分，并在 `AuthenticationEntryPoint` / `AccessDeniedHandler` 返回统一格式。
 - 常见安全漏洞：CSRF（表单会话场景需开启）、会话固定、越权访问（IDOR）、JWT 未校验签名/过期/算法、密码明文存储（BCrypt）。

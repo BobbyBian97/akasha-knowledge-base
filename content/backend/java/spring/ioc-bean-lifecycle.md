@@ -15,7 +15,7 @@ description: 能串起实例化、属性填充、初始化前后置处理与销�
 - 使用：放入单例池对外提供；销毁：`DisposableBean.destroy` / `@PreDestroy` / destroy-method（仅单例受管理）。
 - 作用域：singleton、prototype、request、session、application；prototype 的销毁不由容器管理。
 
-## 资深视角
+## 进阶视角
 
 - 单例 Bean 在启动时创建，初始化顺序由依赖关系驱动，不能依赖声明顺序；需要顺序控制用 `@DependsOn` 或拆分职责。
 - 在 `@PostConstruct` 中注入的代理对象可能尚未生成 AOP 代理？实际上 `@PostConstruct` 在 `postProcessBeforeInitialization` 阶段调用，AOP 代理在 `postProcessAfterInitialization` 才创建；因此不要依赖 `this` 的增强。

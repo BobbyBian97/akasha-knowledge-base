@@ -14,7 +14,7 @@ description: 能按数据库连接上限与业务并发配置连接池，并分�
 - 连接泄漏：未关闭 Connection/ResultSet/Statement（尤其异常分支）、手动获取连接未归还；用 try-with-resources 或框架管理。
 - 连接风暴：服务重启后瞬间创建大量连接、慢 SQL 占满连接导致后续请求超时重试放大、数据库主从切换引发重连。
 
-## 资深视角
+## 进阶视角
 
 - HikariCP 默认 maximumPoolSize=10，production 要结合业务并发与数据库连接上限调整；Druid 要关注监控与 SQL 防火墙配置。
 - 把 `connectionTimeout` 设置得比下游超时略短，早失败快降级；监控活跃连接数、等待线程数、超时次数。

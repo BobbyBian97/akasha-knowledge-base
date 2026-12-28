@@ -59,7 +59,7 @@ class RenderMarkdownTests(unittest.TestCase):
         cls.markdown = hook.render_markdown(cls.data)
 
     def test_contains_totals_and_every_node_anchor(self):
-        self.assertIn("# 资深 Java 开发工程师地图", self.markdown)
+        self.assertIn("# Java 开发工程师地图", self.markdown)
         self.assertIn("| | **合计** | **30** | **105** |", self.markdown)
         for domain in self.data["domains"]:
             self.assertIn(f"{{#domain-{domain['id']}}}", self.markdown)
@@ -117,7 +117,7 @@ class NoteDataTests(unittest.TestCase):
         self.assertIn('href="../../../"', breadcrumb)
         self.assertIn('href="../../../java-senior-map/#domain-java-collections"', breadcrumb)
         self.assertIn('href="../../../java-senior-map/#topic-core-containers"', breadcrumb)
-        self.assertIn("资深达标线", senior_bar)
+        self.assertIn("达标线", senior_bar)
         self.assertIn(node["senior_bar"], senior_bar)
         self.assertIn("ak-senior-bar", senior_bar)
         self.assertIn("(../../java-senior-map.md)", footer)
@@ -139,6 +139,79 @@ class NoteDataTests(unittest.TestCase):
 
     def test_find_note_returns_none_for_unknown_page(self):
         self.assertIsNone(hook._find_note(self.data, "backend/java/java-collections/unknown.md"))
+
+
+class SiteWordingTests(unittest.TestCase):
+    """站内文案不出现「资深」；本地 docs/、GLOSSARY.md 与代码内部标识不受影响。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = hook.load_data(hook.data_path(ROOT))
+
+    def test_site_sources_contain_no_senior_word(self):
+        sources = list((ROOT / "content").rglob("*.md"))
+        sources.append(ROOT / "content" / "assets" / "data" / "java-skill-tree.json")
+        sources.append(ROOT / "mkdocs.yml")
+        sources.append(HOOK_PATH)
+        offenders = [
+            path.relative_to(ROOT).as_posix()
+            for path in sources
+            if "资深" in path.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(offenders, [])
+
+    def test_rendered_map_uses_neutral_wording(self):
+        markdown = hook.render_markdown(self.data)
+        self.assertNotIn("资深", markdown)
+        self.assertIn("# Java 开发工程师地图", markdown)
+        self.assertIn("以「Java 开发工程师」为根", markdown)
+        self.assertIn("| 知识点 | 达标线 | 笔记 |", markdown)
+        self.assertEqual(self.data["title"], "Java 开发工程师")
+
+    def test_notes_use_advanced_perspective_heading(self):
+        notes = list((ROOT / "content" / "backend" / "java").rglob("*.md"))
+        self.assertEqual(len(notes), 105)
+        for path in notes:
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("## 进阶视角", text, path.as_posix())
+            self.assertNotIn("资深", text, path.as_posix())
+
+
+class DecorativeAssetsTests(unittest.TestCase):
+    """吉祥物与流星资源存在且已在 mkdocs.yml 注册。"""
+
+    def test_assets_exist_and_are_registered(self):
+        config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+        for rel in (
+            "assets/stylesheets/akasha-mascot.css",
+            "assets/stylesheets/akasha-meteor.css",
+            "assets/javascripts/akasha-mascot.js",
+            "assets/javascripts/akasha-meteor.js",
+        ):
+            self.assertTrue((ROOT / "content" / rel).is_file(), rel)
+            self.assertIn(rel, config)
+
+    def test_decorations_are_decoupled_from_state_and_pointer(self):
+        mascot_js = (ROOT / "content" / "assets" / "javascripts" / "akasha-mascot.js").read_text(
+            encoding="utf-8"
+        )
+        meteor_js = (ROOT / "content" / "assets" / "javascripts" / "akasha-meteor.js").read_text(
+            encoding="utf-8"
+        )
+        mascot_css = (ROOT / "content" / "assets" / "stylesheets" / "akasha-mascot.css").read_text(
+            encoding="utf-8"
+        )
+        meteor_css = (ROOT / "content" / "assets" / "stylesheets" / "akasha-meteor.css").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("localStorage", mascot_js)
+        self.assertNotIn("localStorage", meteor_js)
+        self.assertIn('setAttribute("aria-hidden", "true")', mascot_js)
+        self.assertIn('setAttribute("aria-hidden", "true")', meteor_js)
+        self.assertIn("prefers-reduced-motion: reduce", mascot_css)
+        self.assertIn("prefers-reduced-motion: reduce", meteor_css)
+        self.assertIn("pointer-events: none", mascot_css)
+        self.assertIn("pointer-events: none", meteor_css)
 
 
 class OnPageMarkdownTests(unittest.TestCase):

@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Akasha — 鼠标流星
+   全屏固定 canvas 覆盖层：随鼠标移动拖出金白色流星尾迹，纯装饰。详见 ADR 0005。
+   ========================================================================== */
+
+.ak-meteor-canvas {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media screen and (any-hover: hover) and (any-pointer: fine) {
+  .ak-meteor-canvas {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+  .ak-meteor-canvas {
+    display: none;
+  }
+}
+
+@media print {
+  .ak-meteor-canvas {
+    display: none !important;
+  }
+}

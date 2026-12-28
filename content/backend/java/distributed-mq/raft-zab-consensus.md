@@ -14,7 +14,7 @@ description: 能讲清选主、日志复制与多数派提交的核心流程，�
 - 安全性：Leader 完整性（已提交日志一定存在于未来 Leader 中，选举时比较 lastLogIndex/term）、只能提交当前任期的日志。
 - ZAB：ZooKeeper 使用，分为崩溃恢复与消息广播；Leader 用 ZXID（事务 ID）排序提案，Follower 多数确认后提交；ZAB 保证顺序一致性、原子性。
 
-## 资深视角
+## 进阶视角
 
 - 共识算法的代价：网络往返延迟、多数派可用性要求（N/2+1）；跨机房部署时延迟显著，读通常走本地节点（ZooKeeper 的 sync 与读一致性）。
 - 应用：etcd/Consul 选主与配置、Kafka KRaft 元数据管理、分布式锁（ZooKeeper 临时顺序节点）、服务注册中心。

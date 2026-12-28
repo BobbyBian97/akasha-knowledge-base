@@ -14,7 +14,7 @@ description: 能编排多阶段异步任务并正确处理异常与超时，能�
 - 完成方法：`complete`、`completeExceptionally`、`obtrudeValue`；`get()` 阻塞抛受检异常，`join()` 抛非受检 CompletionException，`get(timeout, unit)` 可超时。
 - 默认线程池：commonPool 大小约为 CPU 核数 - 1，阻塞任务多了会拖慢所有使用者。
 
-## 资深视角
+## 进阶视角
 
 - 并行调用多个下游后用 `allOf` 汇总并分别处理每个 future 的异常，避免「一个失败全链路丢错误」；设置每个 future 的超时兜底。
 - 线程池隔离：不同业务使用独立线程池，避免慢下游拖垮公共池；注意 MDC、TraceId 等上下文在线程间的传递。

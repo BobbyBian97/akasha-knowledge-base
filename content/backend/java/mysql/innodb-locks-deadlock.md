@@ -14,7 +14,7 @@ description: 能区分记录锁、间隙锁、临键锁与意向锁，并能通�
 - 无索引条件更新会锁全表（或所有扫描到的行/间隙）；等值查询未命中记录在 RR 下可能加间隙锁。
 - 死锁：两个事务持锁并互相等待；InnoDB 检测后回滚代价较小的事务，报 `Deadlock found when trying to get lock`。查看 `SHOW ENGINE INNODB STATUS` 的 LATEST DETECTED DEADLOCK。
 
-## 资深视角
+## 进阶视角
 
 - 减少死锁：事务内按固定顺序访问表和行、缩短事务、避免大范围更新、合理索引避免锁扫描扩大、必要时用 `READ COMMITTED`（减少间隙锁）。
 - 锁等待排查：`information_schema.innodb_trx`、`performance_schema.data_locks` / `data_lock_waits`（8.0）、`SHOW PROCESSLIST`；定位阻塞源后再决定 kill 或等待。

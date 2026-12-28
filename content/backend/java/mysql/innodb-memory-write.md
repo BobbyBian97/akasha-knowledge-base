@@ -14,7 +14,7 @@ description: 能讲清 Buffer Pool 的 LRU 管理、脏页刷新与 Change Buffe
 - Change Buffer：对非唯一二级索引的插入/更新/删除先写缓冲（内存 + 磁盘持久化），读取该页时合并；唯一索引需要立即读取校验，不适用。
 - 其他内存结构：redo log buffer（`innodb_log_buffer_size`）、自适应哈希索引、锁信息、字典缓存等。
 
-## 资深视角
+## 进阶视角
 
 - 内存配置：Buffer Pool 通常占可用内存 50%–70%（`innodb_buffer_pool_size`），动态调整可在线生效，监控命中率（`Innodb_buffer_pool_reads` / `read_requests`）。
 - 写入抖动排查：看 `innodb_io_capacity`、`innodb_max_dirty_pages_pct`、刷脏线程与磁盘吞吐；SSD 环境可适当提高 IO 能力参数。

@@ -14,7 +14,7 @@ description: 能串起 DispatcherServlet 到返回值处理的完整链路，并
 - 参数解析：`@RequestParam`、`@PathVariable`、`@RequestBody`（HttpMessageConverter，如 Jackson）、`@ModelAttribute` 等。
 - 全局异常：`@ControllerAdvice` + `@ExceptionHandler`，或实现 HandlerExceptionResolver；顺序与异常匹配规则需注意。
 
-## 资深视角
+## 进阶视角
 
 - 职责划分：Filter 做跨域、编码、请求日志、鉴权前置；Interceptor 做权限上下文、Handler 相关前置后置；`@ControllerAdvice` 做统一异常与响应包装。
 - 异步请求（DeferredResult、Callable）会释放 Servlet 容器线程，注意拦截器 `afterConcurrentHandlingStarted` 与异步异常处理。

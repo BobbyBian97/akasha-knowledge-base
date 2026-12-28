@@ -14,7 +14,7 @@ description: 能区分 mmap、sendfile 等零拷贝路径，并能解释 Netty �
 - Netty Reactor 模型：Boss EventLoop（接收连接）→ Worker EventLoop（读写事件）；一个 Channel 绑定一个 EventLoop 线程串行处理事件（避免锁），一个 EventLoop 管理多个 Channel。
 - Netty 使用堆外 DirectByteBuffer 和内存池（PooledByteBufAllocator）减少拷贝与 GC；支持 Epoll/NIO 传输、ByteBuf 引用计数。
 
-## 资深视角
+## 进阶视角
 
 - 零拷贝是框架级优化（静态文件、消息转发），业务收益取决于数据路径；使用零拷贝要评估数据是否需要用户态处理。
 - Netty 中避免在 EventLoop 线程执行业务耗时/阻塞逻辑：会阻塞该线程上的所有 Channel；通过 `pipeline().addLast(eventExecutorGroup, handler)` 或任务线程池异步处理。

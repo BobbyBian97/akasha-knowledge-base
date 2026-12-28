@@ -14,7 +14,7 @@ description: 能设计和排查多版本依赖共存的类加载隔离方案，�
 - 类卸载条件：类加载器及其加载的类、实例都无强引用时可被 GC 卸载；Web 热部署泄漏常因线程/ThreadLocal/静态变量持有类加载器。
 - 常见框架：Tomcat WebAppClassLoader、OSGi、Spring Boot DevTools 重启类加载器、Flume/插件式框架。
 
-## 资深视角
+## 进阶视角
 
 - 排查「同一个类两个版本」问题：看类加载器名称（`-verbose:class`、`-Xlog:class+load`），确认是否被不同加载器加载导致 `ClassCastException`。
 - 隔离不是万能：共享包（JDK、日志门面、公共 API）要委派给同一上层加载器，否则接口类型不一致。

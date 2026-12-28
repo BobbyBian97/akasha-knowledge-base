@@ -14,7 +14,7 @@ description: 能按查找、有序、去重、并发与内存开销几个维度�
 - Map：HashMap（无序）、LinkedHashMap（顺序/LRU）、TreeMap（有序/范围查询）、ConcurrentHashMap（并发）、EnumMap（枚举键，数组实现、紧凑高效）。
 - 特殊场景：原始类型避免装箱可用第三方集合或数组；频繁范围查询选 TreeMap 或跳表类结构。
 
-## 资深视角
+## 进阶视角
 
 - 选型要结合数据规模与读写模式：例如百万级 key 的缓存选 HashMap 时预估容量，避免扩容抖动；需要按时间淘汰时考虑 LinkedHashMap 或 Caffeine。
 - 接口返回集合时声明为 `List` / `Map` 等接口类型，选择具体实现类作为内部细节，便于替换。

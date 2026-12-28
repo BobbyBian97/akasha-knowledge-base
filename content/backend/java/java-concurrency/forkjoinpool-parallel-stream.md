@@ -14,7 +14,7 @@ description: 能解释工作窃取与分治思想，并判断并行流在何种�
 - 并行流 `parallelStream()` 使用 commonPool（并行度默认 CPU 核数 - 1），不易指定线程池。
 - 阻塞操作（IO、锁、sleep）在 ForkJoinPool 中会占住工作线程，可能导致 commonPool 饥饿，影响所有使用并行流的代码。
 
-## 资深视角
+## 进阶视角
 
 - 并行流的收益受数据量、装箱开销、任务合并成本影响，小数据或含阻塞调用时串行更快；不确定时用 JMH 压测。
 - 需要自定义并行池时不要把 parallelStream 提交进 ForkJoinPool 再调用；可采用自定义 ForkJoinPool 或改用 CompletableFuture + 业务线程池。

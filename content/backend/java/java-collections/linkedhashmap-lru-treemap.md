@@ -14,7 +14,7 @@ description: 能基于访问顺序与 removeEldestEntry 实现可用的 LRU，�
 - 手写 LRU 的骨架：HashMap + 双向链表，get / put 都是 O(1)。
 - TreeMap：红黑树实现，按 key 有序，增删查 O(log n)；key 需实现 Comparable 或构造时传入 Comparator。
 
-## 资深视角
+## 进阶视角
 
 - 纯 LRU 怕全量扫描冲掉热数据，生产更常用 LFU / W-TinyLFU（Caffeine）；选型要按访问模式判断。
 - LinkedHashMap 非线程安全；并发本地缓存优先 Caffeine，或加锁封装并明确淘汰语义。

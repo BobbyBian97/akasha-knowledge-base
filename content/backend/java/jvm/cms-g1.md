@@ -14,7 +14,7 @@ description: 能对比 CMS 与 G1 的内存布局、停顿目标和失败退化�
 - G1 流程：Young GC、并发标记（初始标记/并发标记/最终标记/筛选回收），通过 `-XX:MaxGCPauseMillis` 设停顿目标自适应调整年轻代大小。
 - 大对象 Humongous Region（> Region 一半）单独处理，可能触发 Full GC。
 
-## 资深视角
+## 进阶视角
 
 - 选型：大堆（>4GB）、要求可控停顿选 G1 或 ZGC；小堆且吞吐优先可选 ParallelGC。CMS 在 JDK9 废弃、JDK14 移除。
 - G1 调优关注 `MaxGCPauseMillis`、Region 大小、Humongous 对象和 Mixed GC 频率；dump 时注意 G1 的 Region 视图与「Humongous」类。

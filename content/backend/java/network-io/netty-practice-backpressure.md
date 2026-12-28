@@ -14,7 +14,7 @@ description: 能设计自定义协议的编解码器与拆包方案，并处理 
 - 背压：`channel.isWritable()` 判断写缓冲水位（`ChannelOption.WRITE_BUFFER_WATER_MARK`），不可写时暂停读取或丢弃策略；`writeAndFlush` 别在循环中频繁调用。
 - 空闲检测与心跳：`IdleStateHandler` 检测读/写空闲，发送心跳与断线重连，服务端清理僵尸连接。
 
-## 资深视角
+## 进阶视角
 
 - 引用计数泄漏通常表现为 DirectBuffer 内存持续增长：开启泄漏检测定位 allocate 位置；用 `ReferenceCountUtil.release` 或确保 handler 正确处理。
 - 高吞吐场景使用 EventExecutorGroup 将业务处理移出 IO 线程；但要注意线程安全与上下文切换。

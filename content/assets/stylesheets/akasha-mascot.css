@@ -1,0 +1,462 @@
+/* ==========================================================================
+   Akasha — 吉祥物「星灵」
+   内联 SVG 卡通人物：固定右下角，眼睛/头部/身体随鼠标转动，点击与悬停有反应。
+   纯装饰：不承载状态、不拦截点击、不进入无障碍树；触屏/窄屏隐藏，
+   减弱动效与高对比度下保持静态插画。详见 ADR 0005。
+   ========================================================================== */
+
+.ak-mascot {
+  --ak-m-robe: #223040;
+  --ak-m-robe-deep: #16202b;
+  --ak-m-trim: #c9a45c;
+  --ak-m-skin: #f7dfc3;
+  --ak-m-hair: #2b3948;
+  --ak-m-eye: #fdf8ec;
+  --ak-m-eye-edge: #bca682;
+  --ak-m-pupil: #1b2430;
+  --ak-m-mouth: #8a5238;
+  --ak-m-blush: rgba(165, 52, 46, 0.2);
+  display: none;
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 20;
+  width: 112px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body[data-md-color-scheme="slate"] .ak-mascot {
+  --ak-m-robe: #2f4155;
+  --ak-m-robe-deep: #1a2633;
+  --ak-m-trim: #e0c07a;
+  --ak-m-hair: #3d5065;
+  --ak-m-eye: #fbf3df;
+  --ak-m-pupil: #101820;
+  --ak-m-eye-edge: #9c8a6a;
+}
+
+@media screen and (any-hover: hover) and (any-pointer: fine) and (min-width: 60em) {
+  .ak-mascot {
+    display: block;
+  }
+}
+
+.ak-mascot__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Palette
+   -------------------------------------------------------------------------- */
+
+.ak-mascot__glow {
+  fill: var(--ak-m-trim);
+  opacity: 0.09;
+}
+
+.ak-mascot__shadow {
+  fill: #1e2732;
+  opacity: 0.14;
+}
+
+.ak-mascot__robe,
+.ak-mascot__sleeve {
+  fill: var(--ak-m-robe);
+}
+
+.ak-mascot__hand,
+.ak-mascot__face {
+  fill: var(--ak-m-skin);
+}
+
+.ak-mascot__hair,
+.ak-mascot__cap-band {
+  fill: var(--ak-m-hair);
+}
+
+.ak-mascot__cap-top {
+  fill: var(--ak-m-robe-deep);
+}
+
+.ak-mascot__trim,
+.ak-mascot__cap-edge,
+.ak-mascot__tassel {
+  fill: none;
+  stroke: var(--ak-m-trim);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ak-mascot__trim--hem {
+  stroke-width: 2.4;
+}
+
+.ak-mascot__trim--collar {
+  stroke-width: 2.2;
+}
+
+.ak-mascot__trim--sash {
+  stroke-width: 1.7;
+}
+
+.ak-mascot__cap-edge {
+  stroke-width: 2;
+}
+
+.ak-mascot__tassel {
+  stroke-width: 1.6;
+}
+
+.ak-mascot__tassel-bead,
+.ak-mascot__star {
+  fill: var(--ak-m-trim);
+}
+
+.ak-mascot__blush {
+  fill: var(--ak-m-blush);
+}
+
+.ak-mascot__sclera {
+  fill: var(--ak-m-eye);
+  stroke: var(--ak-m-eye-edge);
+  stroke-width: 0.9;
+}
+
+.ak-mascot__pupil {
+  fill: var(--ak-m-pupil);
+}
+
+.ak-mascot__glint {
+  fill: #ffffff;
+  opacity: 0.9;
+}
+
+.ak-mascot__brow {
+  fill: none;
+  stroke: var(--ak-m-hair);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.ak-mascot__mouth {
+  fill: none;
+  stroke: var(--ak-m-mouth);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transition: opacity 140ms ease;
+}
+
+.ak-mascot__mouth--o {
+  fill: var(--ak-m-mouth);
+  stroke: none;
+  opacity: 0;
+}
+
+.ak-mascot__sparkle {
+  fill: var(--ak-m-trim);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ak-mascot__zzz text {
+  font-family: var(--ak-font-serif);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ak-m-trim);
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Pointer tracking — CSS vars are written by JS (already eased)
+   -------------------------------------------------------------------------- */
+
+.ak-mascot__body {
+  transform-box: view-box;
+  transform-origin: 60px 148px;
+  transform: rotate(calc(var(--ak-look-x, 0) * 2.4deg));
+}
+
+.ak-mascot__head {
+  transform-box: view-box;
+  transform-origin: 60px 97px;
+  transform: rotate(calc(var(--ak-look-x, 0) * 6deg))
+    translate(calc(var(--ak-look-x, 0) * 2.4px), calc(var(--ak-look-y, 0) * 1.8px));
+}
+
+.ak-mascot__pupils {
+  transform: translate(calc(var(--ak-look-x, 0) * 2.4px), calc(var(--ak-look-y, 0) * 1.8px));
+}
+
+.ak-mascot__arm {
+  transform-box: view-box;
+  transition: transform 220ms ease;
+}
+
+.ak-mascot__arm--left {
+  transform-origin: 43px 100px;
+}
+
+.ak-mascot__arm--right {
+  transform-origin: 77px 100px;
+}
+
+.ak-mascot__svg {
+  transition: transform 220ms ease;
+}
+
+.ak-mascot.is-near .ak-mascot__svg {
+  transform: scale(1.035) translateY(-2px);
+}
+
+.ak-mascot.is-near .ak-mascot__arm--right {
+  transform: rotate(-18deg);
+}
+
+.ak-mascot.is-near .ak-mascot__mouth--smile {
+  opacity: 0;
+}
+
+.ak-mascot.is-near .ak-mascot__mouth--o {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Idle / blink
+   -------------------------------------------------------------------------- */
+
+.ak-mascot__eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ak-mascot-blink 5.6s infinite;
+}
+
+@keyframes ak-mascot-blink {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+.ak-mascot.is-idle .ak-mascot__eye {
+  animation: none;
+  transform: scaleY(0.1);
+  transition: transform 200ms ease;
+}
+
+.ak-mascot.is-idle .ak-mascot__arm--right {
+  transform: none;
+}
+
+.ak-mascot.is-idle .ak-mascot__svg {
+  animation: ak-mascot-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes ak-mascot-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.ak-mascot.is-idle .ak-mascot__zzz text {
+  animation: ak-mascot-zzz 2.8s ease-in-out infinite;
+}
+
+.ak-mascot.is-idle .ak-mascot__zzz text:nth-child(2) {
+  animation-delay: 0.7s;
+}
+
+@keyframes ak-mascot-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 3px);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4px, -8px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reactions — hop + wave on page click, nod on interactive hover,
+   spin + sparkles when the mascot itself is clicked
+   -------------------------------------------------------------------------- */
+
+.ak-mascot.is-hop .ak-mascot__svg {
+  animation: ak-mascot-hop 560ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+@keyframes ak-mascot-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  28% {
+    transform: translateY(-14px) scale(0.97, 1.04);
+  }
+  55% {
+    transform: translateY(1px) scale(1.03, 0.96);
+  }
+  78% {
+    transform: translateY(-4px) scale(0.995, 1.01);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+.ak-mascot.is-wave .ak-mascot__arm--right {
+  animation: ak-mascot-wave 640ms ease-in-out;
+}
+
+@keyframes ak-mascot-wave {
+  0% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-104deg);
+  }
+  50% {
+    transform: rotate(-78deg);
+  }
+  70% {
+    transform: rotate(-104deg);
+  }
+  85% {
+    transform: rotate(-88deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.ak-mascot.is-nod .ak-mascot__head {
+  animation: ak-mascot-nod 520ms ease-in-out;
+}
+
+@keyframes ak-mascot-nod {
+  0%,
+  100% {
+    transform: rotate(calc(var(--ak-look-x, 0) * 6deg))
+      translate(calc(var(--ak-look-x, 0) * 2.4px), calc(var(--ak-look-y, 0) * 1.8px));
+  }
+  45% {
+    transform: rotate(calc(var(--ak-look-x, 0) * 6deg + 5deg))
+      translate(calc(var(--ak-look-x, 0) * 2.4px), calc(var(--ak-look-y, 0) * 1.8px + 2.6px));
+  }
+}
+
+.ak-mascot.is-spin .ak-mascot__svg {
+  animation: ak-mascot-spin 760ms cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+@keyframes ak-mascot-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  55% {
+    transform: rotate(200deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.ak-mascot.is-spin .ak-mascot__sparkle {
+  animation: ak-mascot-sparkle 760ms ease-out;
+}
+
+.ak-mascot.is-spin .ak-mascot__sparkles > g:nth-child(2) .ak-mascot__sparkle {
+  animation-delay: 70ms;
+}
+
+.ak-mascot.is-spin .ak-mascot__sparkles > g:nth-child(3) .ak-mascot__sparkle {
+  animation-delay: 140ms;
+}
+
+.ak-mascot.is-spin .ak-mascot__sparkles > g:nth-child(4) .ak-mascot__sparkle {
+  animation-delay: 40ms;
+}
+
+.ak-mascot.is-spin .ak-mascot__sparkles > g:nth-child(5) .ak-mascot__sparkle {
+  animation-delay: 110ms;
+}
+
+@keyframes ak-mascot-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1) rotate(40deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(90deg) translateY(-6px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Static fallback and print
+   -------------------------------------------------------------------------- */
+
+.ak-mascot.is-static .ak-mascot__svg,
+.ak-mascot.is-static .ak-mascot__body,
+.ak-mascot.is-static .ak-mascot__head,
+.ak-mascot.is-static .ak-mascot__pupils,
+.ak-mascot.is-static .ak-mascot__arm,
+.ak-mascot.is-static .ak-mascot__eye {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+.ak-mascot.is-static .ak-mascot__mouth--o {
+  opacity: 0;
+}
+
+.ak-mascot.is-static .ak-mascot__mouth--smile {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+  .ak-mascot__svg,
+  .ak-mascot__body,
+  .ak-mascot__head,
+  .ak-mascot__pupils,
+  .ak-mascot__arm,
+  .ak-mascot__eye,
+  .ak-mascot__zzz text,
+  .ak-mascot__sparkle {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ak-mascot__eye {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .ak-mascot {
+    display: none !important;
+  }
+}

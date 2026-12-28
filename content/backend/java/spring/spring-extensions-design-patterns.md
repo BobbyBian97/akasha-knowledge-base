@@ -15,7 +15,7 @@ description: 能说出 BeanPostProcessor、BeanFactoryPostProcessor、Applicatio
 - `FactoryBean`：getObject 返回真正 Bean，适合复杂对象创建（如 MyBatis Mapper）；`Aware` 系列接口注入容器资源。
 - 设计模式：工厂（BeanFactory）、单例（单例池）、代理（AOP）、模板方法（JdbcTemplate、refresh）、观察者（事件）、适配器（HandlerAdapter）、责任链（拦截器/Filter）。
 
-## 资深视角
+## 进阶视角
 
 - 写扩展点时注意时机与影响范围：BeanPostProcessor 过早实例化导致的循环依赖和 Bean 未就绪问题很常见。
 - Spring Boot 中 `BeanDefinitionRegistryPostProcessor` 可动态注册 Bean（动态 Feign、插件化）。

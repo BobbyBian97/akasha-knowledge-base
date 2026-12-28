@@ -14,7 +14,7 @@ description: 能讲清 ThreadLocalMap 的弱引用键与内存泄漏成因，并
 - 规范用法：在 `finally` 中调用 `remove()`；线程池中尤其重要。
 - 子线程继承：`InheritableThreadLocal` 只在创建线程时复制，线程池场景无效；需要 `TransmittableThreadLocal`（阿里 TTL）或显式上下文传递。
 
-## 资深视角
+## 进阶视角
 
 - ThreadLocal 常用于用户上下文、traceId、事务连接、SimpleDateFormat 等；更现代的替代是显式参数传递或框架的上下文传播。
 - 泄漏排查：MAT 中看到大量 `ThreadLocalMap$Entry` 关联的 Thread 持有链，且对象是老年代大对象，基本可确认。

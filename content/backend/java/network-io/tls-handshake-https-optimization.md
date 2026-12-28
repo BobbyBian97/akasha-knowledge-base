@@ -14,7 +14,7 @@ description: 能讲清 TLS 握手、证书校验与会话复用，并能从证�
 - 会话复用：Session ID（服务端缓存会话状态）与 Session Ticket（客户端保存加密状态）；减少完整握手开销。
 - OCSP Stapling：服务器主动获取 OCSP 响应并随握手发送，减少客户端查询 CA 的延迟与隐私泄露。
 
-## 资深视角
+## 进阶视角
 
 - 配置 HTTPS 时用 SSL Labs 检测协议版本（禁用 SSLv3/TLS1.0/1.1）、弱套件、证书链完整性、HSTS 头、OCSP Stapling。
 - 性能：TLS 1.3、ECDSA 证书比 RSA 握手更快更小、启用会话复用、CDN 终止 TLS；HTTP/2 复用连接减少握手次数。

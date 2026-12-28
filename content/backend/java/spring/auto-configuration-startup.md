@@ -14,7 +14,7 @@ description: 能讲清 @SpringBootApplication 的组成、条件装配与 starte
 - 自动配置的优先级低于用户自定义 Bean：`@ConditionalOnMissingBean` 保证你的配置覆盖默认配置。
 - 常见可调项：`spring.main.banner-mode`、`spring.autoconfigure.exclude`、debug=true 查看自动配置报告。
 
-## 资深视角
+## 进阶视角
 
 - 自动装配不生效排查：`--debug` 看 Positive/Negative matches；检查依赖是否引入、条件是否满足、是否有冲突 Bean 定义。
 - 自定义 starter：写自动配置类 + 属性绑定类（`@ConfigurationProperties`）+ imports 文件，条件注解控制开关与默认值。

@@ -14,7 +14,7 @@ description: 能分析主从延迟的成因与影响，并说明半同步复制�
 - 半同步复制：主库提交前等待至少一个从库确认收到 binlog（AFTER_SYNC 可减少数据丢失），但仍有延迟与性能开销。
 - 读写分离方案：应用层路由（多数据源）、中间件代理（ShardingSphere/ProxySQL）、云数据库读写分离端点。
 
-## 资深视角
+## 进阶视角
 
 - 强一致读（如支付后立即查询）走主库或使用「写后读主」策略；对实时性要求低的查询走从库；会话一致性可用主库位点/cookie 判断。
 - 监控延迟（`Seconds_Behind_Master`、`SHOW REPLICA STATUS` 的延迟指标）、大事务拆分、并行复制（`slave_parallel_workers`）。

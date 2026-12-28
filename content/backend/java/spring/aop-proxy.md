@@ -14,7 +14,7 @@ description: 能讲清 JDK 动态代理与 CGLIB 的差异和选择条件，并�
 - 执行顺序：Around 前 → Before → 目标方法 → AfterReturning / AfterThrowing → Around 后；多切面按 `@Order` 排序。
 - Spring AOP 是运行期织入（代理对象）；AspectJ 支持编译期/类加载期织入，功能更全但配置成本高。
 
-## 资深视角
+## 进阶视角
 
 - 通过代理实现增强的方法，在外部调用时才会生效；类内部 `this.method()` 调用绕过代理，增强失效。
 - 排查 AOP 不生效先确认：类是否为 spring 管理的 Bean、目标类是否 final、方法是否 public、是否自调用。

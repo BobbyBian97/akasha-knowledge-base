@@ -14,7 +14,7 @@ description: 能比较一次请求、长连接推送与双向通信协议的适�
 - 连接复用：HTTP/1.1 Keep-Alive 持久连接、HTTP/2 多路复用与头部压缩、HTTP/3 基于 QUIC。
 - SSE（Server-Sent Events）：基于 HTTP 长连接的服务器单向推送，`text/event-stream`，自动重连；WebSocket：握手升级后全双工通信，适合聊天、实时协同、推送。
 
-## 资深视角
+## 进阶视角
 
 - 选型：普通查询用 HTTP；服务端单向实时通知（进度、行情）用 SSE（实现简单、过代理友好）；双向实时交互用 WebSocket；HTTP/2 支持流式响应提升并发。
 - 长连接要考虑心跳、连接数、负载均衡与网关超时（Nginx `proxy_read_timeout`）；WebSocket 需要网关支持 Upgrade。

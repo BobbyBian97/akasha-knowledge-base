@@ -14,7 +14,7 @@ description: 能说明死锁的四个必要条件与预防手段，并能通过 
 - 预防：统一加锁顺序、tryLock 超时、减少锁持有时间与嵌套、用并发数据结构替代锁、超时与降级。
 - 排查：`jstack <pid>` 自动报告「Found one Java-level deadlock」；也可用 JConsole/VisualVM 检测线程死锁。
 
-## 资深视角
+## 进阶视角
 
 - 服务端更常见的是「活锁」与「线程饥饿」：线程不断重试但无法推进，或线程池被阻塞任务占满；表现像死锁但 jstack 无死锁提示。
 - 数据库死锁用 `SHOW ENGINE INNODB STATUS` 查看最近死锁事务与锁等待；应用侧要捕获 DeadlockLoser 异常并有限重试。

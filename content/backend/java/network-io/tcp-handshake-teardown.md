@@ -14,7 +14,7 @@ description: 能讲清握手挥手的状态迁移与 TIME_WAIT、CLOSE_WAIT 的�
 - TIME_WAIT：主动关闭方等待 2MSL，保证最后一个 ACK 可达并让旧连接残留报文消失；大量短连接会产生大量 TIME_WAIT（端口耗尽风险）。
 - CLOSE_WAIT：被动关闭方收到 FIN 后回复 ACK，应用层未调用 close() 就会一直保持 CLOSE_WAIT，常见于连接泄漏。
 
-## 资深视角
+## 进阶视角
 
 - 大量 TIME_WAIT：开启 `tcp_tw_reuse`（谨慎）、使用长连接/连接池、减少频繁短连接；大量 CLOSE_WAIT：排查应用未关闭连接的代码路径（连接池配置、异常分支未释放）。
 - 握手队列参数：`somaxconn`、`tcp_max_syn_backlog`、SYN flood 与半连接队列溢出；`ss -s`、`netstat -s` 查看溢出计数。

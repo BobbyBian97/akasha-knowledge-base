@@ -15,7 +15,7 @@ description: 能给出容器环境下的堆、元空间、GC 与 OOM 相关参�
 - 排查必备：`-XX:+HeapDumpOnOutOfMemoryError`、`-XX:HeapDumpPath`、`-Xlog:gc*`（JDK9+）或 `-XX:+PrintGCDetails`（JDK8），`-XX:ErrorFile`。
 - GC 选择：吞吐优先 ParallelGC（JDK8 默认）；低延迟 G1（JDK9+ 默认）；超大堆低延迟 ZGC。
 
-## 资深视角
+## 进阶视角
 
 - 参数调优前先问三个问题：瓶颈是 GC 还是业务代码？停顿指标是什么？内存是否泄漏？参数只能优化 GC 行为，解决不了对象泄漏。
 - 容器里 `-Xmx` 按容器内存而非宿主机设置；留足 Metaspace、线程栈、直接内存空间（经验上堆占 60–75%）。

@@ -13,7 +13,7 @@ description: 能区分 JDK7 成环与 JDK8 丢数据两类故障，并能从 CPU
 - JDK8：尾插法避免成环，但两个线程同时判断同一桶为空后会互相覆盖；`++size` 非原子，size 也会失真。
 - 多线程映射必须用 `ConcurrentHashMap`；`Hashtable`、`Collections.synchronizedMap` 是全表一把锁，读读也互斥，性能差。
 
-## 资深视角
+## 进阶视角
 
 - 线上 CPU 100% 时用 `top -Hp` + `jstack` 看线程栈：若多个线程卡在 `HashMap.transfer`（JDK7）或持续扩容，基本可定位到并发共享 HashMap。
 - 审查代码时关注 `static` / 成员变量的 HashMap 是否被多个线程写入；单例里的缓存尤其容易踩。

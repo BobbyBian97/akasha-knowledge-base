@@ -14,7 +14,7 @@ description: 能讲清 FutureTask 的状态机与 get 阻塞行为，并说明�
 - `Future.get()` 阻塞直到完成；`cancel(true)` 尝试中断执行线程；`isDone()`、`isCancelled()` 查询状态。
 - 线程池 `submit` 返回 Future，`execute` 无返回值；未捕获异常的 Future 任务默认不会打印堆栈，需要 `get()` 或包装捕获。
 
-## 资深视角
+## 进阶视角
 
 - 生产代码处理异步结果要有超时（`get(timeout, unit)`）和异常处理，否则调用线程可能永久阻塞、失败任务被静默吞掉。
 - `Future.cancel(true)` 不保证中断一定生效：任务必须响应中断（检查 interrupt 或使用可中断阻塞调用）。

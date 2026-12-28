@@ -14,7 +14,7 @@ description: 能讲清复制、哨兵故障转移与 Cluster 分片槽的机制�
 - Cluster：16384 个哈希槽，key 经 CRC16 取模映射槽，每个主节点负责部分槽并配有从节点；节点间 Gossip 协议交换状态；故障检测与自动 failover。
 - 集群限制：多 key 操作需同 slot（使用 hash tag）、不支持跨槽事务与 Lua 访问多个 slot、无中心节点但运维复杂。
 
-## 资深视角
+## 进阶视角
 
 - 哨兵自身需要奇数个且部署在不同机器保证仲裁；脑裂防护配置 `min-replicas-to-write`、`min-replicas-max-lag`。
 - Cluster 扩容/缩容需要迁移 slot，关注大 key 与带宽；客户端需支持 Cluster 拓扑刷新（如 Lettuce、Jedis Cluster、Redisson）。

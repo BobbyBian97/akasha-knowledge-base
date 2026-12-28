@@ -14,7 +14,7 @@ description: 能讲清三种日志的分工与两阶段提交保证主从一致�
 - binlog：记录数据变更（ROW / STATEMENT / MIXED 格式），追加写、用于主从复制和数据恢复；`sync_binlog=1` 配合 `innodb_flush_log_at_trx_commit=1` 实现「双 1」持久性。
 - 两阶段提交：先写 redo log（prepare 状态）→ 写 binlog → redo log 提交（commit）；崩溃恢复时根据 redo 是否完整、binlog 是否完整决定提交或回滚，保证主库与从库一致。
 
-## 资深视角
+## 进阶视角
 
 - 「双 1」牺牲性能换持久性；金融/账务必须开启；非核心业务可评估放宽但需清楚丢失窗口（最多 1 秒）。
 - 主从复制格式：ROW 格式最可靠（避免 STATEMENT 的不确定性函数/触发器问题），binlog 体积更大。

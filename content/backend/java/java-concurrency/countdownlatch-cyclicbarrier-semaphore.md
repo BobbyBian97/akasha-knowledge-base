@@ -14,7 +14,7 @@ description: 能根据一次性等待、循环栅栏与资源许可三种语义�
 - Semaphore：维护许可数，`acquire()` 获取（不足阻塞）、`release()` 归还；可用于限流、连接池、资源池。
 - 三者都是 AQS 的共享模式或基于 Condition 实现。
 
-## 资深视角
+## 进阶视角
 
 - 微服务里等待多个并发查询汇总用 CountDownLatch 或 CompletableFuture；注意异常路径也要 countDown，否则 await 永久阻塞，需要 try/finally。
 - 分布式场景中它们只作用于单 JVM，跨服务要用分布式协调（Redis / ZooKeeper）或消息。

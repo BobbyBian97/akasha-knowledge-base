@@ -15,7 +15,7 @@ description: 能针对堆溢出、Metaspace、直接内存、GC overhead 与线�
 - `GC overhead limit exceeded`：GC 占用大量时间却回收很少内存；引发原因仍是堆内存不足或泄漏。
 - `unable to create native thread`：线程数或内存超限（每个线程栈默认 1MB，`-Xss` 调整）；检查线程泄漏。
 
-## 资深视角
+## 进阶视角
 
 - 预置排查能力：开启 `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=...`，容器内挂载持久化卷，避免现场丢失。
 - 堆转储要对比分析：MAT 看 Leak Suspects、Histogram 对比、GC Root 引用链；线上大堆 dump 会 STW，要考虑流量摘除。

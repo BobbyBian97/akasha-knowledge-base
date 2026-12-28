@@ -14,7 +14,7 @@ description: 能讲清虚拟线程与平台线程、载体线程的关系及 pin
 - Pinning（钉住）：在 `synchronized` 块内阻塞或调用 native 方法会让载体线程被固定，无法卸载；Java 21 中 synchronized 仍会 pin，Java 24 (JEP 491) 已解决部分问题；用 `ReentrantLock` 替代。
 - 结构化并发（Structured Concurrency，Java 21 预览 / 后续版本）用作用域管理子任务生命周期与取消。
 
-## 资深视角
+## 进阶视角
 
 - 虚拟线程把「每请求一线程」的简单阻塞编程模型带回来，但连接池、限流、超时、背压仍要做，否则下游会被打爆。
 - 不要对虚拟线程池做池化（不要用 ThreadPoolExecutor 管控它们）；需要限制并发用 Semaphore。

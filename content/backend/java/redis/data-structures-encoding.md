@@ -15,7 +15,7 @@ description: 能把常用类型映射到 SDS、ziplist/listpack、quicklist、�
 - Set：整数集合 intset（元素全是整数且数量小），否则 hashtable。
 - 阈值可在配置中调整，但不要随意改大导致单 key 过大引发阻塞。
 
-## 资深视角
+## 进阶视角
 
 - 小 hash 存对象比多个独立 String key 省内存（减少 key 开销与哈希表节点）；但超过阈值后反而可能更大，需要估算字段数量。
 - 大 key 编码转换和操作（如 `HGETALL`、`KEYS`）可能阻塞单线程，用 `HSCAN`/`SSCAN` 分批处理，并拆分大 key。

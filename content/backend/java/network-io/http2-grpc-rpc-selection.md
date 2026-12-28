@@ -14,7 +14,7 @@ description: 能比较 HTTP/1.1、HTTP/2 多路复用与 gRPC 的序列化、流
 - 对比 REST/JSON：可读性与调试友好、浏览器兼容、生态成熟；Protobuf 体积小、序列化快、强类型契约，但需要 IDL 协作与工具链。
 - RPC 选型考虑：内部服务高性能通信用 gRPC/Dubbo；对外与开放平台用 REST/HTTP + JSON；流式与低延迟用 gRPC 流或 WebSocket。
 
-## 资深视角
+## 进阶视角
 
 - 引入 gRPC 要关注：网关与负载均衡支持（HTTP/2 透传）、浏览器调用需要 grpc-web、错误码与重试语义、Protobuf 兼容性规则（字段编号不复用、只增不删）。
 - 接口契约管理：proto 版本兼容、BFF 适配层隔离内部协议变化；契约测试与代码生成进入 CI。

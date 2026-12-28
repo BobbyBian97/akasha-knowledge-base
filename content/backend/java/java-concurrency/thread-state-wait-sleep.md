@@ -14,7 +14,7 @@ description: 能准确区分六种线程状态与 wait / sleep / park 的锁释�
 - BLOCKED 是等待进入 synchronized；WAITING 是调用 wait/join/park 后无限等待；TIMED_WAITING 是带超时的等待。
 - 正确的等待条件要放在 `while (!condition) wait();` 循环里，防止虚假唤醒。
 
-## 资深视角
+## 进阶视角
 
 - 排障时 `jstack` 的线程状态能直接指向问题：大量 BLOCKED 说明锁竞争或死锁；大量 WAITING 在某个队列上可能是线程池或生产消费失衡。
 - 不要在持有锁时调用 sleep 或执行耗时 IO；会把所有等锁线程一起拖住。

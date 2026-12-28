@@ -14,7 +14,7 @@ description: 能通过对象编码、过期策略、内存碎片与容量估算�
 - 内存碎片：`activedefrag` 主动碎片整理（7.0+ 支持 `jemalloc` 碎片整理），或重启/迁移；关注 RSS 与 used 差异。
 - 容量规划：按业务 key 数量 × 平均大小 × 开销系数 + 副本与缓冲区，预留充足余量（复制缓冲区、客户端缓冲区、AOF 缓冲区）。
 
-## 资深视角
+## 进阶视角
 
 - 内存泄漏排查：`INFO keyspace`、`MEMORY DOCTOR`、`--bigkeys` 扫描、客户端输出缓冲区是否异常（慢消费者导致 outbuf 堆积）。
 - 过期 key 不释放：确认过期策略有效、检查大 key、检查是否没有设置 TTL；用 `SCAN` 抽样并 `TTL` / `MEMORY USAGE` 检查。

@@ -15,7 +15,7 @@ description: 能比较 ArrayBlockingQueue、LinkedBlockingQueue、SynchronousQue
 - `PriorityBlockingQueue`（无界优先队列）、`DelayQueue`（延时出队）、`LinkedTransferQueue`（transfer 语义）。
 - 核心方法：`put` / `take` 阻塞；`offer` / `poll` 带超时或立即返回；`add` 队满抛异常。
 
-## 资深视角
+## 进阶视角
 
 - 线程池的队列选型决定吞吐与失控风险：无界队列会让 `maximumPoolSize` 与拒绝策略永不生效，任务堆积导致 OOM。
 - 生产者-消费者用有界队列 + 合适的阻塞策略实现天然背压；`SynchronousQueue` 适合高吞吐且任务无依赖的场景。

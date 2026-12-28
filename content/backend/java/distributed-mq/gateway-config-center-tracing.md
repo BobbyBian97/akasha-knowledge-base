@@ -14,7 +14,7 @@ description: 能设计网关路由鉴权、配置动态刷新与灰度、链路�
 - 链路追踪：TraceId 贯穿一次请求的调用链，Span 表示单个服务/操作；OpenTelemetry、SkyWalking、Jaeger、Zipkin；日志/指标/链路需通过 TraceId 关联。
 - 三者协作：网关生成/透传 TraceId，微服务间透传上下文（HTTP header / Dubbo attachment / MQ 消息属性）。
 
-## 资深视角
+## 进阶视角
 
 - 配置中心动态刷新要关注刷新范围与副作用（线程池、DataSource、缓存参数），避免全量刷新引发瞬时压力；灰度配置要能回滚。
 - 链路断点排查：跨线程、异步、MQ、跨协议调用时上下文未透传是常见原因；需使用框架的上下文传播工具（TransmittableThreadLocal、Micrometer context propagation）。

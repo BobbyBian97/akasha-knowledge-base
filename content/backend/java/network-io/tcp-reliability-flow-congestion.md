@@ -14,7 +14,7 @@ description: 能解释序号确认、重传、滑动窗口与拥塞控制的机�
 - 拥塞控制：慢开始、拥塞避免、快速重传/快速恢复；算法从 Reno、CUBIC 到 BBR（基于带宽时延积估计）。
 - 粘包拆包原因：TCP 只保证字节流有序到达，不保留写入边界；合并与拆分发生在发送缓冲/Nagle 算法/网络传输/接收缓冲。
 
-## 资深视角
+## 进阶视角
 
 - 粘包解决方案：定长消息、分隔符（`\r\n` 或特殊字符，注意转义）、长度字段 + 消息体（最常见，如 Head + Body）、自描述格式（Protobuf/JSON 消息帧）；Netty 用 `LengthFieldBasedFrameDecoder` / `LineBasedFrameDecoder`。
 - 长连接需要心跳保活（TCP keepalive 默认 2 小时太长，应用层心跳 + 空闲超时）与断线重连。

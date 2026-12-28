@@ -15,7 +15,7 @@ description: 能区分堆、方法区、虚拟机栈、本地方法栈、程序�
 - 程序计数器：线程私有，记录当前字节码指令地址；本地方法栈服务 native 方法（HotSpot 中与虚拟机栈合并）。
 - 直接内存：`DirectByteBuffer`、NIO 使用的堆外内存，受 `MaxDirectMemorySize` 限制。
 
-## 资深视角
+## 进阶视角
 
 - OOM 排查先看异常信息定位区域：`Java heap space` → 堆；`Metaspace` → 元空间/类加载；`Direct buffer memory` → 堆外内存泄漏；`unable to create native thread` → 线程数过多。
 - 容器环境要关注 JVM 是否感知 cgroup 内存与 CPU 限制（`UseContainerSupport`、`MaxRAMPercentage`），否则会被宿主内存误导。

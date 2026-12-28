@@ -14,7 +14,7 @@ description: 能讲清 JDK8 的 CAS + 桶头锁 + 协助扩容机制，并说明
 - 读无锁：Node 的 val 与 next 为 volatile；计数用 `baseCount + CounterCell[]`（LongAdder 思想）。
 - 多线程协助扩容：遇到 `ForwardingNode` 的线程帮助迁移；**不允许 null key 和 null value**。
 
-## 资深视角
+## 进阶视角
 
 - 复合操作必须用原子方法：`computeIfAbsent`、`compute`、`merge`、`putIfAbsent`；先 get 再 put 不是原子操作。
 - `computeIfAbsent` 中不要执行耗时或递归操作，它会持有该桶的锁，可能阻塞同桶其他写入甚至死锁。

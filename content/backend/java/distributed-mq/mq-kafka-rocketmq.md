@@ -14,7 +14,7 @@ description: 能比较两者的存储模型、消费组与事务、延迟能力�
 - 顺序消息：Kafka 同一分区有序，生产按 key 分分区、消费单线程；RocketMQ 使用顺序消息队列（MessageQueueSelector / MessageListenerOrderly）。
 - 事务消息：RocketMQ 半消息 + 回查本地事务状态实现；Kafka 的事务用于流处理（Exactly-Once 语义，Streams 场景）。
 
-## 资深视角
+## 进阶视角
 
 - 选型关注吞吐量、延迟、是否需要事务消息/延迟消息、运维成本与团队熟悉度：业务消息（订单、支付）常用 RocketMQ，日志与大数据流常用 Kafka。
 - 分区数影响并行度与顺序：增加分区提高吞吐但会打乱全局顺序、增加 rebalance 开销；分区数不宜频繁改动。

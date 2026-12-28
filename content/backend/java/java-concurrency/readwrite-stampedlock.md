@@ -13,7 +13,7 @@ description: 能比较 ReentrantReadWriteLock 与 StampedLock 的读模式、乐
 - StampedLock：返回 stamp 标识锁状态，提供 writeLock、readLock 和 `tryOptimisticRead()` 乐观读（不加锁读取，校验 stamp 是否被写操作改变，变了再重读）及锁转换方法。
 - StampedLock 不可重入；不支持 Condition；官方文档强调它不是可重入的替代，需谨慎使用。
 
-## 资深视角
+## 进阶视角
 
 - StampedLock 的乐观读适合读远多于写、且读操作本身可重算或校验的短临界区；如果读操作耗时，校验失败会反复重试。
 - 使用 StampedLock 必须保证解锁时传入的 stamp 来自对应加锁操作，并且在 finally 中释放。

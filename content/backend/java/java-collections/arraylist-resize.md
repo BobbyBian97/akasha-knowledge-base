@@ -14,7 +14,7 @@ description: 能讲清 1.5 倍扩容与 modCount 校验的源码路径，能在�
 - fail-fast：迭代器比较 `modCount` 与 `expectedModCount`，不一致即抛 `ConcurrentModificationException`；单线程 `for-each` 里 remove 同样会触发。
 - 安全删除用 `Iterator.remove()` 或 `removeIf`；读多写少且需并发的列表用 `CopyOnWriteArrayList`。
 
-## 资深视角
+## 进阶视角
 
 - 容量可预估时用 `new ArrayList<>(n)` 避免多次扩容拷贝；内存敏感场景要防「扩容后旧数组暂时共存」的峰值。
 - `subList` 返回的是视图而非副本，父子列表互相修改会串联；需要独立列表时显式拷贝。

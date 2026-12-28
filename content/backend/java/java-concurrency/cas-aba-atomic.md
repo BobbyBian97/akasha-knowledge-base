@@ -14,7 +14,7 @@ description: 能解释 CAS 的 ABA 问题与版本号方案，并说明 Atomic �
 - `AtomicInteger`、`AtomicLong`、`AtomicReference`、`AtomicIntegerFieldUpdater` 等基于 CAS；高竞争下自旋失败重试消耗 CPU。
 - `LongAdder` / `DoubleAdder`：base + 多个 Cell 分段累加，读时求和，写时分散竞争。
 
-## 资深视角
+## 进阶视角
 
 - 用 CAS 实现无锁结构的难点是复杂度和正确性：需要考虑 ABA、内存回收（对象复用）和活锁。
 - 高并发计数且读少写多时选 LongAdder；需要精确的即时值或比较更新时选 AtomicLong。

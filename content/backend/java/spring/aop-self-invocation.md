@@ -14,7 +14,7 @@ description: 能从代理对象与目标对象的关系解释自调用、私有�
 - 解决方案：拆到另一个 Bean（依赖注入调用）；注入自身代理（`@Lazy` 自注入或 `AopContext.currentProxy()` 开启 `exposeProxy=true`）；改用 `TransactionTemplate`、`CacheManager`、显式异步执行器等编程式 API。
 - 自调用在同类内部是同步调用，即使方法上有 `@Async` 也不会异步。
 
-## 资深视角
+## 进阶视角
 
 - 面试常问：为什么加了 `@Transactional` 不回滚？答出代理模型与自调用本质，再给拆分或编程式方案。
 - 代码评审时看到同类方法互调且带注解，要标记为风险；最好在设计上把需要增强的能力放到独立服务 Bean。

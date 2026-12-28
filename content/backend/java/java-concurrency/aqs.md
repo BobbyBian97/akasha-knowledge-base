@@ -14,7 +14,7 @@ description: 能讲清 AQS 的 state、CLH 队列与独占/共享模式，并能
 - 独占模式：ReentrantLock、writeLock；共享模式：Semaphore、CountDownLatch、readLock、ReentrantReadWriteLock 的读锁。
 - ConditionObject 维护条件队列，await 时释放锁并把线程移入等待队列，signal 时转移回同步队列。
 
-## 资深视角
+## 进阶视角
 
 - 理解 AQS 就能举一反三：面试问 ReentrantLock 公平/非公平、Semaphore 许可数、CountDownLatch 计数，本质都是 state 与队列的变体。
 - 自定义同步器时只需重写 try 系列方法，注意处理重入计数、可中断和超时。

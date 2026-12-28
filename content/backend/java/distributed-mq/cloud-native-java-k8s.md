@@ -14,7 +14,7 @@ description: 能配置容器感知的 JVM 参数、健康探针、优雅下线�
 - 优雅下线：收到 SIGTERM 后停止接收新流量（从 Service 摘除需要时间）、拒绝新请求、等待在途请求完成再退出；配置 preStop sleep 与 `server.shutdown=graceful`（Boot 2.3+）。
 - 资源与调度：requests 决定调度与优先级，limits 决定上限（CPU 超限被节流）；JVM 线程数与容器 CPU 配额匹配（GC、JIT 线程）。
 
-## 资深视角
+## 进阶视角
 
 - 容器感知内存要同时考虑堆外：Netty 直接内存、Metaspace、线程栈（线程数多时）、JVM 自身；观察 RSS 与 limit 的关系，避免只看 -Xmx。
 - 镜像优化：分层构建、JRE 或 jlink 精简、Alpine / distroless 需注意 glibc 与字体依赖；启动速度影响扩缩容弹性。

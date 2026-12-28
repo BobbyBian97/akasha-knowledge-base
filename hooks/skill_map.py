@@ -150,8 +150,8 @@ def render_markdown(data: dict[str, Any]) -> str:
     lines: list[str] = [
         f"# {data['title']}地图",
         "",
-        "> 长期能力体系地图：以「资深 Java 开发工程师」为根，向下展开为九个能力域、"
-        "主题与知识点。每个知识点给出一条**资深达标线**，说明资深工程师在此处"
+        "> 长期能力体系地图：以「Java 开发工程师」为根，向下展开为九个能力域、"
+        "主题与知识点。每个知识点给出一条**达标线**，说明工程师在此处"
         "比普通开发多做到什么。地图不记录个人进度，也不绑定求职；"
         "点亮与否只是首页的技能树动效。",
         "",
@@ -196,7 +196,7 @@ def render_markdown(data: dict[str, Any]) -> str:
         for topic in domain["topics"]:
             lines.append(f"### {topic['name']} {{#topic-{topic['id']}}}")
             lines.append("")
-            lines.append("| 知识点 | 资深达标线 | 笔记 |")
+            lines.append("| 知识点 | 达标线 | 笔记 |")
             lines.append("| --- | --- | --- |")
             for node in topic["nodes"]:
                 href = note_link(node, map_url)
@@ -241,7 +241,7 @@ def note_chrome(data: dict[str, Any], domain: dict[str, Any], topic: dict[str, A
     senior_bar = "\n".join(
         [
             '<div class="ak-senior-bar" role="note">',
-            '  <span class="ak-senior-bar__label">✦ 资深达标线</span>',
+            '  <span class="ak-senior-bar__label">✦ 达标线</span>',
             f'  <p class="ak-senior-bar__text">{esc(node["senior_bar"])}</p>',
             "</div>",
         ]

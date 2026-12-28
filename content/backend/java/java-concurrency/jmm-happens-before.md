@@ -14,7 +14,7 @@ description: 能用 happens-before 规则解释可见性与有序性，并判断
 - 单线程内看似顺序的语句可能被重排序（编译器、指令级、内存系统），但只要不改变单线程结果就允许。
 - `volatile` 提供可见性和禁止重排序；`synchronized`、`final` 字段、原子变量也建立 happens-before。
 
-## 资深视角
+## 进阶视角
 
 - 判断并发代码不要凭「经验觉得没问题」，要能写出跨线程的 happens-before 链：例如通过 volatile 写-读、锁的释放-获取、线程 start/join 建立同步。
 - 双重检查锁（DCL）必须给实例字段加 volatile，否则可能发布未完全构造的对象。

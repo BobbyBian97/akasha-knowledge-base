@@ -187,6 +187,9 @@
         if (parts.length >= 3) {
           line1 = parts.slice(0, 2).join(" ");
           line2 = parts.slice(2).join(" ");
+        } else if (parts.length === 2 && parts[0].length <= 6) {
+          line1 = parts[0];
+          line2 = parts[1];
         }
         var t1 = svgEl("text", { x: CX, y: line2 ? CY - 4 : CY + 7, class: "ak-tree-root-title" });
         t1.textContent = line1;

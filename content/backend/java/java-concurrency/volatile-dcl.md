@@ -14,7 +14,7 @@ description: 能讲清 volatile 的可见性、禁止重排序语义与 DCL 必�
 - DCL 写法：双重检查 + `private static volatile Singleton instance;`；第二次检查后 `new`。
 - volatile 不保证复合操作原子性：`volatile int i; i++` 仍然不安全。
 
-## 资深视角
+## 进阶视角
 
 - 去掉 volatile 的 DCL 在 JMM 下可能因「对象分配 → 构造 → 引用赋值」重排序，让另一个线程看到非 null 但未初始化的对象；这是面试常考的根因。
 - 更简单的单例替代：静态内部类（类加载保证线程安全且延迟加载）或枚举单例（防反射、防反序列化破坏）。

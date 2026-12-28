@@ -15,7 +15,7 @@ description: 能从读写比例、阻塞语义和一致性要求出发为列表�
 - 队列：`ConcurrentLinkedQueue`（无锁 CAS、无界）、`ArrayBlockingQueue`（有界阻塞）、`LinkedBlockingQueue`（默认无界、读写两把锁）、`SynchronousQueue`（不存储、配对交接）、`DelayQueue`（延时）。
 - 原子复合操作：`putIfAbsent`、`computeIfAbsent`、`compute`、`merge`；不可变集合用 `List.of` / `Collections.unmodifiableXxx`。
 
-## 资深视角
+## 进阶视角
 
 - 选型先问三件事：读写比例、是否需要阻塞/容量上限、一致性要求（强一致还是最终一致）。
 - 线程池里的队列选择会直接影响拒绝策略是否生效：无界队列会让最大线程数失去意义。

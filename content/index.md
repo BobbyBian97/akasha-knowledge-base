@@ -27,7 +27,7 @@ hide:
   <div class="ak-section__head">
     <h2 class="ak-section__title" id="ak-skilltree-title">点亮技能树</h2>
     <div class="ak-section__tools">
-      <span class="ak-section__note" data-ak-skilltree-summary>资深 Java 开发工程师 · 九个能力域</span>
+      <span class="ak-section__note" data-ak-skilltree-summary>Java 开发工程师 · 九个能力域</span>
       <button type="button" class="ak-skilltree__replay" data-ak-skilltree-replay hidden>重新点亮</button>
     </div>
   </div>
@@ -49,8 +49,8 @@ hide:
   <div class="ak-grid">
     <article class="ak-card">
       <p class="ak-card__meta">后端 · 地图</p>
-      <h3 class="ak-card__title"><a href="backend/java-senior-map/">资深 Java 开发工程师地图</a></h3>
-      <p class="ak-card__desc">九个能力域、105 个知识点，每个知识点附一句资深达标线与一篇独立笔记。</p>
+      <h3 class="ak-card__title"><a href="backend/java-senior-map/">Java 开发工程师地图</a></h3>
+      <p class="ak-card__desc">九个能力域、105 个知识点，每个知识点附一句达标线与一篇独立笔记。</p>
       <p class="ak-card__more">查看地图 →</p>
     </article>
     <article class="ak-card">

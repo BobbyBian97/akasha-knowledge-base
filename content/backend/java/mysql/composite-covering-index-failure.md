@@ -14,7 +14,7 @@ description: 能按最左前缀与选择性设计联合索引，并准确判断�
 - 覆盖索引：查询列全部包含在索引中（`Using index`），不需回表；`SELECT *` 往往破坏覆盖索引。
 - 常见失效：对索引列做函数/表达式运算、隐式类型转换（字符串列传数字、字符集不一致）、`LIKE '%xxx'` 前导模糊、OR 条件部分列无索引、范围条件后面的列无法继续用于过滤（5.6+ ICP 可部分下推）。
 
-## 资深视角
+## 进阶视角
 
 - 设计联合索引按查询语句列表反推，而不是给每个列单独建索引；警惕索引过多拖累写入。
 - 用 `EXPLAIN` 验证：`type`、`key`、`key_len`、`Extra`（Using index / Using index condition / Using filesort / Using temporary）。

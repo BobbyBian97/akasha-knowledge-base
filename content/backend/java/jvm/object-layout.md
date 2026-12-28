@@ -14,7 +14,7 @@ description: 能说清对象头、实例数据、对齐填充与指针压缩，�
 - 对齐填充：对象总大小按 8 字节对齐；`-XX:+UseCompressedOops` 压缩普通对象指针与类指针（堆小于 32GB 时生效）。
 - 空对象一般 16 字节（压缩指针），包含字段后按类型估算；可用 JOL（Java Object Layout）工具测量。
 
-## 资深视角
+## 进阶视角
 
 - 估算大缓存的堆占用时，要算对象头、引用、容器数组扩容以及装箱对象；例如 `HashMap<Integer, String>` 的每个 Entry 和包装类都是开销。
 - 32GB 并不是硬阈值：压缩指针在堆接近 32GB 时可能失效或收益下降；需要大堆时评估 `-XX:ObjectAlignmentInBytes` 或直接接受 8 字节引用。

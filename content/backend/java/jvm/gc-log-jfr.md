@@ -14,7 +14,7 @@ description: 能读懂 GC 日志中的停顿与频率指标，并用 jstat、JFR
 - 常见工具：GCViewer、GCeasy 分析日志；`jstat -gcutil <pid> 1000` 实时观察各区使用率和 GC 计数。
 - JFR：启动参数 `-XX:StartFlightRecording=...` 或 `jcmd <pid> JFR.start`，在 JMC 中查看；事件包含 GC、分配、线程、锁、方法采样。
 
-## 资深视角
+## 进阶视角
 
 - 判断是否 GC 导致业务抖动：将 GC 停顿时间与接口 p99/p999 曲线对齐；若停顿尖峰对应 RT 尖峰，才是 GC 问题。
 - 长期开启低开销 JFR（profile 配置）可保留「飞行记录仪」用于事后排查突发问题；生产环境注意磁盘空间与轮转。

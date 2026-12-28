@@ -14,7 +14,7 @@ description: 能结合 Read View 与 undo 版本链解释各级别下的可见�
 - RC 每次 SELECT 生成新 Read View（读已提交）；RR 在事务第一次快照读时生成并复用（可重复读）。
 - 幻读：InnoDB 在 RR 下通过 Next-Key Lock（记录锁 + 间隙锁）防止当前读的幻读；快照读由 MVCC 保证；RR 下仍可能因当前读或并发插入出现「幻影」的边界情况理解需谨慎。
 
-## 资深视角
+## 进阶视角
 
 - 线上问题「同一事务里两次查询结果不同」：检查隔离级别与是否用了当前读/读写分离；RR 下常规快照读应一致。
 - 长事务会拖住 undo 清理（purge 延迟），导致 undo 空间膨胀、版本链变长和查询变慢；监控长事务 (`information_schema.innodb_trx`)。

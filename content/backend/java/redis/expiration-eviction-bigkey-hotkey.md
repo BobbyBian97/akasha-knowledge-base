@@ -14,7 +14,7 @@ description: 能解释惰性删除与定期删除机制，并能制定大 key �
 - 大 key：单个 String 过大、Hash/List/Set/ZSet 元素过多，导致删除阻塞、网络拥塞、集群倾斜、持久化与迁移慢。
 - 热 key：某个 key 请求量极高，打满单个分片/节点 CPU 或网络带宽。
 
-## 资深视角
+## 进阶视角
 
 - 大 key 治理：拆分（如 Hash 按字段哈希分桶）、`UNLINK` 异步删除、用 `MEMORY USAGE` / `redis-rdb-tools` / `--bigkeys` 巡检；避免 `DEL` 大 key 阻塞主线程。
 - 热 key 治理：本地缓存缓存热 key、读写分离、key 加随机后缀分片、限流；用 `--hotkeys`（需 LFU）或代理层采样监控发现。
