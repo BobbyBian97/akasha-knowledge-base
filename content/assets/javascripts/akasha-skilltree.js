@@ -203,11 +203,20 @@
     );
     rootEls.push(rootLink.closest(".ak-tree-node"));
 
+    /* Every domain gets at least MIN_DOMAIN_WEIGHT leaf-equivalents of arc, so a
+       single-leaf domain still has room for its label beside larger neighbours. */
+    var MIN_DOMAIN_WEIGHT = 8;
+    var domainWeights = domains.map(function (domain) {
+      return Math.max(leafCount(domain), MIN_DOMAIN_WEIGHT);
+    });
+    var totalWeight = domainWeights.reduce(function (sum, weight) {
+      return sum + weight;
+    }, 0);
     var angleCursor = -Math.PI / 2;
 
-    domains.forEach(function (domain) {
+    domains.forEach(function (domain, domainIndex) {
       var domainLeaves = leafCount(domain);
-      var sector = (Math.PI * 2 * domainLeaves) / totalLeaves;
+      var sector = (Math.PI * 2 * domainWeights[domainIndex]) / totalWeight;
       var domainAngle = angleCursor + sector / 2;
       angleCursor += sector;
 

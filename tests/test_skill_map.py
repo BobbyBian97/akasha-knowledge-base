@@ -25,9 +25,9 @@ class SkillMapDataTests(unittest.TestCase):
 
     def test_repo_data_is_valid_with_expected_shape(self):
         domains = self.data["domains"]
-        self.assertEqual(len(domains), 9)
+        self.assertEqual(len(domains), 10)
         nodes = [node for domain in domains for topic in domain["topics"] for node in topic["nodes"]]
-        self.assertEqual(len(nodes), 105)
+        self.assertEqual(len(nodes), 106)
         self.assertEqual(len({node["id"] for node in nodes}), len(nodes))
         for node in nodes:
             self.assertTrue(node["senior_bar"].strip())
@@ -60,7 +60,7 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_contains_totals_and_every_node_anchor(self):
         self.assertIn("# Java 开发工程师地图", self.markdown)
-        self.assertIn("| | **合计** | **30** | **105** |", self.markdown)
+        self.assertIn("| | **合计** | **31** | **106** |", self.markdown)
         for domain in self.data["domains"]:
             self.assertIn(f"{{#domain-{domain['id']}}}", self.markdown)
             for topic in domain["topics"]:
@@ -70,8 +70,8 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_map_page_has_sticky_chips_and_chapter_kickers(self):
         self.assertIn('<nav class="ak-mapnav"', self.markdown)
-        self.assertEqual(self.markdown.count('class="ak-mapnav__chip"'), 9)
-        self.assertEqual(self.markdown.count('class="ak-chapter__kicker"'), 9)
+        self.assertEqual(self.markdown.count('class="ak-mapnav__chip"'), 10)
+        self.assertEqual(self.markdown.count('class="ak-chapter__kicker"'), 10)
         self.assertIn("## Java 集合 {#domain-java-collections}", self.markdown)
         self.assertNotIn("## 1. Java 集合", self.markdown)
 
@@ -96,7 +96,7 @@ class NoteDataTests(unittest.TestCase):
 
     def test_every_node_has_note_and_file(self):
         nodes = list(hook.iter_nodes(self.data))
-        self.assertEqual(len(nodes), 105)
+        self.assertEqual(len(nodes), 106)
         for _domain, _topic, node in nodes:
             self.assertTrue(node.get("note"), node["id"])
             src = hook.note_src_path(node)
@@ -170,7 +170,7 @@ class SiteWordingTests(unittest.TestCase):
 
     def test_notes_use_advanced_perspective_heading(self):
         notes = list((ROOT / "content" / "backend" / "java").rglob("*.md"))
-        self.assertEqual(len(notes), 105)
+        self.assertEqual(len(notes), 106)
         for path in notes:
             text = path.read_text(encoding="utf-8")
             self.assertIn("## 进阶视角", text, path.as_posix())
@@ -530,6 +530,186 @@ class HandsOnAlgorithmGuideTests(unittest.TestCase):
             "javac",
             "核心容器",
             "弱一致",
+        ):
+            self.assertIn(token, spec, token)
+
+
+class StructuredExpressionNodeTests(unittest.TestCase):
+    """独立技能树节点「结构化表达」（见 docs/superpowers/specs/2026-12-28-structured-expression-skill-node-spec.md）。"""
+
+    DOMAIN_ID = "general-skills"
+    TOPIC_ID = "communication"
+    NODE_ID = "structured-expression"
+    NOTE_DIR = ROOT / "content" / "backend" / "java" / "general-skills"
+    NOTE_PATH = NOTE_DIR / "structured-expression.md"
+    SPEC = (
+        ROOT / "docs" / "superpowers" / "specs"
+        / "2026-12-28-structured-expression-skill-node-spec.md"
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = hook.load_data(hook.data_path(ROOT))
+        cls.note = cls.NOTE_PATH.read_text(encoding="utf-8")
+        cls.svg = (cls.NOTE_DIR / "assets" / "structured-expression-map.svg").read_text(
+            encoding="utf-8"
+        )
+
+    def test_new_domain_is_last_and_well_formed(self):
+        domains = self.data["domains"]
+        self.assertEqual(len(domains), 10)
+        self.assertEqual(domains[-1]["id"], self.DOMAIN_ID)
+        self.assertEqual(domains[-1]["name"], "通用能力")
+        domain = domains[-1]
+        self.assertTrue(domain["summary"].strip())
+        self.assertEqual(len(domain["topics"]), 1)
+        topic = domain["topics"][0]
+        self.assertEqual((topic["id"], topic["name"]), (self.TOPIC_ID, "表达与沟通"))
+        self.assertEqual(len(topic["nodes"]), 1)
+        node = topic["nodes"][0]
+        self.assertEqual((node["id"], node["name"]), (self.NODE_ID, "结构化表达"))
+        self.assertEqual(node["note"], "backend/java/general-skills/structured-expression/")
+        for token in ("结论先行", "逻辑分组", "以上统下", "听众"):
+            self.assertIn(token, node["senior_bar"])
+        self.assertTrue(self.data["tagline"].startswith("十个能力域"))
+
+    def test_note_has_guide_and_standard_sections(self):
+        text = self.note
+        self.assertIn("title: 结构化表达", text)
+        self.assertTrue(text.startswith("---"))
+        self.assertIn("**一句话**", text)
+        self.assertIn("## 导学", text)
+        self.assertIn("## 核心要点", text)
+        self.assertIn("## 进阶视角", text)
+        self.assertIn("## 常见追问", text)
+        self.assertLess(text.index("**一句话**"), text.index("## 导学"))
+        self.assertLess(text.index("## 导学"), text.index("## 核心要点"))
+        for token in (
+            "**它从哪来**",
+            "**先建立一个心智模型**",
+            "类比的边界",
+            "**阅读路线**",
+            "**读完自测**",
+            '??? question "',
+        ):
+            self.assertIn(token, text)
+        for token in (
+            "结论先行",
+            "以上统下",
+            "归类分组",
+            "逻辑递进",
+            "MECE",
+            "SCQA",
+            "STAR",
+            "PREP",
+            "故障复盘",
+            "技术方案",
+            "工作汇报",
+        ):
+            self.assertIn(token, text)
+        self.assertNotIn("资深", text)
+        self.assertNotIn("## 手撕算法引导", text)
+
+    def test_note_embeds_knowledge_diagram_and_source(self):
+        for token in (
+            "](assets/structured-expression-map.svg){ loading=lazy width=1280 height=800 }",
+            '](assets/structured-expression-map.svg){ target="_blank" rel="noopener" }',
+            "](assets/structured-expression-map.excalidraw)",
+            "读图：",
+            "图 `1280×800`",
+        ):
+            self.assertIn(token, self.note)
+
+    def test_diagram_assets_follow_canvas_font_and_source_rules(self):
+        import json
+        import re
+
+        svg = self.svg
+        self.assertIn('width="1280" height="800" viewBox="0 0 1280 800"', svg)
+        self.assertIn('role="img"', svg)
+        self.assertIn("<title", svg)
+        self.assertIn("<desc", svg)
+        self.assertIn("#f8f2e4", svg)
+        self.assertIn("JetBrains Mono", svg)
+        self.assertIn("Noto Sans SC", svg)
+        for token in (
+            "结论先行",
+            "以上统下",
+            "归类分组",
+            "逻辑递进",
+            "MECE",
+            "SCQA",
+            "STAR",
+            "PREP",
+            "技术方案",
+            "工作汇报",
+            "故障复盘",
+            "易错对照",
+        ):
+            self.assertIn(token, svg)
+        sizes = [float(x) for x in re.findall(r'font-size="([0-9.]+)"', svg)]
+        self.assertTrue(sizes)
+        self.assertGreaterEqual(min(sizes), 18)
+        ex = json.loads(
+            (self.NOTE_DIR / "assets" / "structured-expression-map.excalidraw").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(ex["type"], "excalidraw")
+        self.assertGreaterEqual(len(ex["elements"]), 50)
+
+    def test_map_and_nav_render_new_domain(self):
+        markdown = hook.render_markdown(self.data)
+        self.assertIn("## 通用能力 {#domain-general-skills}", markdown)
+        self.assertIn("### 表达与沟通 {#topic-communication}", markdown)
+        self.assertIn('<span id="structured-expression"></span>结构化表达', markdown)
+        self.assertIn("| | **合计** | **31** | **106** |", markdown)
+        self.assertEqual(markdown.count('class="ak-mapnav__chip"'), 10)
+        self.assertEqual(markdown.count('class="ak-chapter__kicker"'), 10)
+        self.assertNotIn("资深", markdown)
+
+    def test_count_copy_is_synced(self):
+        index_page = (ROOT / "content" / "index.md").read_text(encoding="utf-8")
+        backend_page = (ROOT / "content" / "backend" / "index.md").read_text(encoding="utf-8")
+        map_page = (ROOT / "content" / "backend" / "java-senior-map.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Java 开发工程师 · 十个能力域", index_page)
+        self.assertIn("十个能力域、106 个知识点", index_page)
+        self.assertIn("已有内容 · 107 篇", index_page)
+        self.assertIn("网络与 IO、通用能力，十个能力域共 106 个知识点", backend_page)
+        self.assertIn("十域能力地图：106 个知识点", map_page)
+        for path in (
+            ROOT / "content" / "index.md",
+            ROOT / "content" / "backend" / "index.md",
+            ROOT / "content" / "backend" / "java-senior-map.md",
+            HOOK_PATH,
+        ):
+            text = path.read_text(encoding="utf-8")
+            for stale in ("九个能力域", "九域能力地图", "105 个知识点"):
+                self.assertNotIn(stale, text, path.as_posix())
+
+    def test_skill_tree_layout_reserves_room_for_single_leaf_domain(self):
+        js = (
+            ROOT / "content" / "assets" / "javascripts" / "akasha-skilltree.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn("MIN_DOMAIN_WEIGHT", js)
+        self.assertIn("Math.max(leafCount(domain), MIN_DOMAIN_WEIGHT)", js)
+        self.assertIn("domainWeights[domainIndex]", js)
+
+    def test_spec_is_recorded(self):
+        spec = self.SPEC.read_text(encoding="utf-8")
+        for token in (
+            "结构化表达",
+            "general-skills",
+            "通用能力",
+            "表达与沟通",
+            "structured-expression",
+            "## 导学",
+            "1280×800",
+            "MIN_DOMAIN_WEIGHT",
+            "106",
+            "107",
         ):
             self.assertIn(token, spec, token)
 

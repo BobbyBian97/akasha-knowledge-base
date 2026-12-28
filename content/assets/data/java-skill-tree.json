@@ -1,6 +1,6 @@
 {
   "title": "Java 开发工程师",
-  "tagline": "九个能力域 · 一条从语言内核到系统架构的成长路径",
+  "tagline": "十个能力域 · 一条从语言内核到系统架构、再到清晰表达的成长路径",
   "map_url": "backend/java-senior-map/",
   "domains": [
     {
@@ -871,6 +871,25 @@
               "name": "HTTP/2、gRPC 与 RPC 协议选型",
               "senior_bar": "能比较 HTTP/1.1、HTTP/2 多路复用与 gRPC 的序列化、流式能力的取舍，并按内部与外部调用场景选型。",
               "note": "backend/java/network-io/http2-grpc-rpc-selection/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general-skills",
+      "name": "通用能力",
+      "summary": "把复杂问题想清楚、讲明白的底层能力：结构化思考、清晰表达与高效沟通。",
+      "topics": [
+        {
+          "id": "communication",
+          "name": "表达与沟通",
+          "nodes": [
+            {
+              "id": "structured-expression",
+              "name": "结构化表达",
+              "senior_bar": "能在面试、方案评审、工作汇报与故障复盘中做到结论先行、逻辑分组、以上统下，并根据听众调整表达重点，让复杂问题被快速听清、记住并支撑决策。",
+              "note": "backend/java/general-skills/structured-expression/"
             }
           ]
         }
