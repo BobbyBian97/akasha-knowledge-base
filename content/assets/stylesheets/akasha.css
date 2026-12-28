@@ -3,6 +3,25 @@
    羊皮纸 / 墨蓝 / 古金 / 朱砂，取自 docs/poster/akasha-poster.svg
    ========================================================================== */
 
+/* Self-hosted variable font subsets (weight 400-700), rebuilt by
+   scripts/subset_fonts.py. JetBrains Mono covers Latin, digits and code;
+   Chinese glyphs fall through to Noto Sans SC. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-subset.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("../fonts/NotoSansSC-subset.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --ak-paper: #f8f2e4;
   --ak-paper-2: #f3ecdc;
@@ -17,11 +36,21 @@
   --ak-line-strong: #c3b393;
   --ak-link: #2f527f;
   --ak-shadow: 0 1px 2px rgba(30, 39, 50, 0.05), 0 10px 28px rgba(30, 39, 50, 0.07);
-  --ak-font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC",
-    "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ak-font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun",
-    Georgia, "Times New Roman", serif;
-  --ak-font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  --ak-font-sans: "JetBrains Mono", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --ak-font-mono: "JetBrains Mono", "Noto Sans SC", "Cascadia Mono", Consolas, "SFMono-Regular",
+    Menlo, monospace;
+  --ak-fs-micro: 11px;
+  --ak-fs-small: 12px;
+  --ak-fs-ui: 13px;
+  --ak-fs-body: 14px;
+  --ak-fs-h3: 16px;
+  --ak-fs-h2: 22px;
+  --ak-fs-h1: clamp(30px, 28px + 0.45vw, 34px);
+  --ak-shell-pad: 1.25rem;
+  --ak-sidebar-left: 14rem;
+  --ak-sidebar-right: 12.1rem;
 }
 
 body[data-md-color-scheme="slate"] {
@@ -124,9 +153,74 @@ body {
   --md-text-font-family: var(--ak-font-sans);
   --md-code-font-family: var(--ak-font-mono);
   font-family: var(--ak-font-sans);
-  font-size: 0.86rem;
+  font-size: var(--ak-fs-body);
   line-height: 1.8;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
+}
+
+/* --------------------------------------------------------------------------
+   Full-bleed shell — sidebars hug the viewport edges, the middle column
+   expands between them. Below 76.25em Material's drawer behaviour stays.
+   -------------------------------------------------------------------------- */
+
+.md-grid {
+  max-width: none;
+}
+
+.md-header__inner,
+.md-footer__inner,
+.md-footer-meta__inner,
+.md-tabs > .md-grid {
+  padding-inline: var(--ak-shell-pad);
+}
+
+.md-header__inner {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+}
+
+.md-tabs > .md-grid {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+}
+
+.md-main__inner {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+  gap: 0;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    width: var(--ak-sidebar-left);
+    padding-left: var(--ak-shell-pad);
+    padding-right: 0.9rem;
+  }
+
+  .md-sidebar--secondary {
+    width: var(--ak-sidebar-right);
+    padding-right: var(--ak-shell-pad);
+    padding-left: 0.9rem;
+  }
+}
+
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary {
+    width: var(--ak-sidebar-right);
+    padding-right: var(--ak-shell-pad);
+    padding-left: 0.9rem;
+  }
+}
+
+/* Keep the reading column centred inside the expanded middle column; these
+   selectors out-rank Material's sibling margins. */
+[dir="ltr"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner,
+[dir="ltr"] .md-sidebar--secondary:not([hidden]) ~ .md-content > .md-content__inner {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* --------------------------------------------------------------------------
@@ -134,14 +228,14 @@ body {
    -------------------------------------------------------------------------- */
 
 .md-content__inner {
-  max-width: 840px;
+  max-width: 760px;
   margin-inline: auto;
   padding-inline: 1.1rem;
   padding-bottom: 3.2rem;
 }
 
 .md-content__inner:has(.ak-home) {
-  max-width: 1080px;
+  max-width: 1320px;
 }
 
 @media screen and (max-width: 44.984375em) {
@@ -160,9 +254,10 @@ body {
 }
 
 .md-header__title {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .md-header__button.md-logo img,
@@ -176,7 +271,7 @@ body {
 }
 
 .md-tabs__link {
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-ui);
   font-weight: 500;
   letter-spacing: 0.06em;
   opacity: 0.72;
@@ -196,6 +291,44 @@ body {
 
 .md-search__input {
   font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-ui);
+}
+
+.md-source__repository {
+  font-size: var(--ak-fs-ui);
+}
+
+.md-search-result__meta {
+  font-size: var(--ak-fs-small);
+}
+
+.md-search-result__title,
+.md-search-result .md-typeset {
+  font-size: var(--ak-fs-body);
+}
+
+.md-search-result__teaser {
+  font-size: var(--ak-fs-ui);
+}
+
+.md-search-result .md-typeset h1 {
+  font-size: 17px;
+}
+
+.md-search-result .md-typeset h2 {
+  font-size: var(--ak-fs-body);
+}
+
+.md-search-result__more > summary > div {
+  font-size: var(--ak-fs-small);
+}
+
+.md-search__suggest {
+  font-size: var(--ak-fs-ui);
+}
+
+.md-source__facts {
+  font-size: var(--ak-fs-micro);
 }
 
 [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
@@ -227,12 +360,15 @@ body {
    Navigation
    -------------------------------------------------------------------------- */
 
-.md-nav {
-  font-size: 0.72rem;
+.md-nav,
+.md-nav--primary .md-nav__item,
+.md-nav--primary .md-nav__title,
+.md-nav--primary .md-nav__link {
+  font-size: var(--ak-fs-ui);
 }
 
 .md-nav__title {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
   font-weight: 600;
   letter-spacing: 0.04em;
 }
@@ -282,7 +418,7 @@ body {
 .md-typeset h4,
 .md-typeset h5,
 .md-typeset h6 {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
   font-weight: 600;
   color: var(--ak-ink);
   letter-spacing: 0.015em;
@@ -290,21 +426,21 @@ body {
 }
 
 .md-typeset h1 {
-  font-size: 1.9rem;
-  line-height: 1.35;
+  font-size: var(--ak-fs-h1);
+  line-height: 1.3;
   margin-bottom: 0.9em;
 }
 
 .md-typeset h2 {
-  font-size: 1.35rem;
-  line-height: 1.45;
+  font-size: var(--ak-fs-h2);
+  line-height: 1.4;
   margin-top: 2.2em;
   padding-bottom: 0.35em;
   border-bottom: 1px solid var(--ak-line);
 }
 
 .md-typeset h3 {
-  font-size: 1.08rem;
+  font-size: var(--ak-fs-h3);
   line-height: 1.5;
   margin-top: 1.8em;
 }
@@ -313,7 +449,7 @@ body {
   margin-top: 1.7em;
   padding-left: 0.65em;
   border-left: 3px solid var(--ak-gold);
-  font-size: 1rem;
+  font-size: var(--ak-fs-body);
   line-height: 1.5;
   color: var(--ak-gold-dark);
 }
@@ -352,14 +488,14 @@ body {
 
 .md-typeset code {
   padding: 0.12em 0.35em;
-  font-size: 0.82em;
+  font-size: var(--ak-fs-ui);
   border: 1px solid var(--ak-line);
   border-radius: 0.25rem;
 }
 
 .md-typeset pre > code {
   padding: 0.9rem 1.1rem;
-  font-size: 0.78rem;
+  font-size: var(--ak-fs-ui);
   line-height: 1.65;
   border: 1px solid var(--ak-line);
   border-radius: 0.5rem;
@@ -368,7 +504,7 @@ body {
 
 .md-typeset table:not([class]) {
   width: 100%;
-  font-size: 0.76rem;
+  font-size: var(--ak-fs-ui);
   line-height: 1.6;
   background-color: var(--ak-paper-2);
   border: 1px solid var(--ak-line);
@@ -400,6 +536,24 @@ body {
   table-layout: fixed;
 }
 
+/* Material's runtime wraps tables in .md-typeset__table (an inline-block).
+   Make the wrapper full-width and scrollable so tables span the column. */
+.md-typeset .md-typeset__table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 1em;
+  padding: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.md-typeset .md-typeset__table > table:not([class]) {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
 .md-typeset .ak-table th,
 .md-typeset .ak-table td {
   padding-left: 0.55rem;
@@ -407,7 +561,7 @@ body {
 }
 
 .md-typeset .ak-table code {
-  font-size: 0.76em;
+  font-size: 12px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -455,7 +609,7 @@ body {
     display: block;
     width: max-content;
     padding: 0.45rem 0.6rem 0.15rem;
-    font-size: 0.66rem;
+    font-size: var(--ak-fs-small);
     letter-spacing: 0.04em;
     color: var(--ak-ink-soft);
   }
@@ -463,7 +617,7 @@ body {
 }
 
 .md-typeset table:not([class]) th {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
   font-weight: 600;
   color: var(--ak-ink);
   background-color: var(--ak-paper-3);
@@ -499,7 +653,7 @@ body {
 
 .md-typeset .admonition,
 .md-typeset details {
-  font-size: 0.82rem;
+  font-size: var(--ak-fs-body);
   background-color: var(--ak-paper-2);
   border: 1px solid var(--ak-line);
   border-radius: 0.45rem;
@@ -508,7 +662,7 @@ body {
 
 .md-typeset .admonition-title,
 .md-typeset summary {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
   font-weight: 600;
   background-color: rgba(201, 164, 92, 0.12);
   border-bottom: 1px solid var(--ak-line);
@@ -526,13 +680,22 @@ body {
   background-color: var(--md-footer-bg-color--dark);
 }
 
+.md-footer__direction {
+  font-size: var(--ak-fs-small);
+}
+
+.md-footer__title {
+  font-size: var(--ak-fs-body);
+}
+
 .md-copyright {
-  font-size: 0.66rem;
+  font-size: var(--ak-fs-small);
   letter-spacing: 0.04em;
 }
 
 .md-top {
   font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-small);
   border: 1px solid var(--ak-line);
   box-shadow: var(--md-shadow-z2);
 }
@@ -575,7 +738,7 @@ body {
 p.ak-kicker {
   margin: 0;
   font-family: var(--ak-font-mono);
-  font-size: 0.6rem;
+  font-size: var(--ak-fs-micro);
   letter-spacing: 0.18em;
   color: var(--ak-gold-dark);
 }
@@ -590,22 +753,22 @@ p.ak-kicker::before {
   background-color: var(--ak-gold);
 }
 
-h1.ak-title {
+.md-typeset h1.ak-title {
   margin: 0.5rem 0 0;
-  font-family: Georgia, "Times New Roman", var(--ak-font-serif);
-  font-size: clamp(2.35rem, 5.4vw, 4.1rem);
-  font-weight: 600;
-  line-height: 0.98;
+  font-family: var(--ak-font-sans);
+  font-size: clamp(40px, 4.8vw, 64px);
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.14em;
   white-space: nowrap;
   color: var(--ak-ink);
 }
 
-h1.ak-title span {
+.md-typeset h1.ak-title span {
   display: block;
   margin-top: 1rem;
-  font-family: var(--ak-font-serif);
-  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  font-family: var(--ak-font-sans);
+  font-size: clamp(16px, 1.6vw, 20px);
   font-weight: 500;
   letter-spacing: 0.4em;
   color: var(--ak-ink-soft);
@@ -613,16 +776,16 @@ h1.ak-title span {
 
 p.ak-tagline {
   margin: 0.7rem 0 0;
-  font-family: var(--ak-font-serif);
-  font-size: 1.15rem;
+  font-family: var(--ak-font-sans);
+  font-size: 16px;
   letter-spacing: 0.14em;
   color: var(--ak-gold-dark);
 }
 
 p.ak-lede {
-  max-width: 32em;
+  max-width: 40em;
   margin: 0.9rem 0 0;
-  font-size: 0.9rem;
+  font-size: var(--ak-fs-body);
   line-height: 1.9;
   color: var(--ak-ink-soft);
 }
@@ -642,7 +805,7 @@ p.ak-lede {
   min-height: 44px;
   padding: 0.55rem 1.1rem;
   font-family: var(--ak-font-sans);
-  font-size: 0.82rem;
+  font-size: var(--ak-fs-ui);
   font-weight: 600;
   letter-spacing: 0.03em;
   border: 1px solid transparent;
@@ -683,7 +846,7 @@ p.ak-lede {
 .md-typeset .ak-btn kbd {
   padding: 0.05em 0.4em;
   font-family: var(--ak-font-mono);
-  font-size: 0.72em;
+  font-size: var(--ak-fs-micro);
   color: var(--ak-ink-soft);
   background-color: var(--ak-paper-3);
   border: 1px solid var(--ak-line-strong);
@@ -724,8 +887,8 @@ p.ak-lede {
 .ak-section__title {
   margin: 0 !important;
   padding: 0 !important;
-  font-family: var(--ak-font-serif);
-  font-size: 1.4rem !important;
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-h2) !important;
   letter-spacing: 0.06em;
   border: 0 !important;
 }
@@ -739,7 +902,7 @@ p.ak-lede {
 
 .ak-section__note {
   flex: none;
-  font-size: 0.7rem;
+  font-size: var(--ak-fs-small);
   letter-spacing: 0.08em;
   color: var(--ak-ink-soft);
 }
@@ -783,7 +946,7 @@ p.ak-lede {
 .md-typeset p.ak-card__meta {
   margin: 0 0 0.35rem;
   font-family: var(--ak-font-mono);
-  font-size: 0.64rem;
+  font-size: var(--ak-fs-micro);
   letter-spacing: 0.14em;
   color: var(--ak-gold-dark);
   text-transform: uppercase;
@@ -794,8 +957,8 @@ p.ak-lede {
   margin: 0 0 0.45rem;
   padding: 0;
   border: 0;
-  font-family: var(--ak-font-serif);
-  font-size: 1.06rem;
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-h3);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -815,15 +978,15 @@ p.ak-lede {
 
 .md-typeset p.ak-card__desc {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.75;
+  font-size: var(--ak-fs-ui);
+  line-height: 1.7;
   color: var(--ak-ink-soft);
 }
 
 .md-typeset p.ak-card__more {
   margin: auto 0 0;
   padding-top: 0.7rem;
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-small);
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--ak-gold-dark);
@@ -864,8 +1027,8 @@ body[data-md-color-scheme="slate"] .ak-domain {
   align-items: center;
   gap: 0.45rem;
   margin: 0;
-  font-family: var(--ak-font-serif);
-  font-size: 0.98rem;
+  font-family: var(--ak-font-sans);
+  font-size: 15px;
   font-weight: 600;
   color: var(--ak-ink);
 }
@@ -887,7 +1050,7 @@ body[data-md-color-scheme="slate"] .ak-domain {
 
 .md-typeset p.ak-domain__status {
   margin: 0.35rem 0 0;
-  font-size: 0.68rem;
+  font-size: var(--ak-fs-small);
   letter-spacing: 0.05em;
   color: var(--ak-ink-soft);
 }
@@ -958,13 +1121,13 @@ body[data-md-color-scheme="slate"] .ak-domain {
     width: min(60%, 16rem);
   }
 
-  h1.ak-title {
-    font-size: clamp(2.6rem, 9vw, 3.6rem);
+  .md-typeset h1.ak-title {
+    font-size: clamp(34px, 9vw, 48px);
     letter-spacing: 0.1em;
   }
 
   p.ak-kicker {
-    font-size: 0.56rem;
+    font-size: 10px;
     letter-spacing: 0.12em;
   }
 }

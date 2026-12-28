@@ -34,7 +34,7 @@ body[data-md-color-scheme="slate"] .ak-skilltree {
 .ak-skilltree__stage {
   position: relative;
   width: 100%;
-  max-width: 780px;
+  max-width: 880px;
   margin: 0 auto;
   aspect-ratio: 1 / 1;
 }
@@ -50,7 +50,7 @@ body[data-md-color-scheme="slate"] .ak-skilltree {
   margin: 0;
   padding: 2rem 1.2rem;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: var(--ak-fs-ui);
   color: var(--ak-ink-soft);
 }
 
@@ -90,8 +90,12 @@ body[data-md-color-scheme="slate"] .ak-skilltree {
   outline: none;
 }
 
+.md-typeset .ak-skilltree a {
+  text-decoration: none;
+}
+
 .ak-tree-node text {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
   fill: var(--ak-ink);
   paint-order: stroke;
   stroke: var(--ak-paper-2);
@@ -249,7 +253,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
   z-index: 3;
   max-width: 21rem;
   padding: 0.6rem 0.75rem;
-  font-size: 0.74rem;
+  font-size: var(--ak-fs-small);
   line-height: 1.65;
   color: var(--ak-ink);
   background-color: var(--ak-paper);
@@ -270,8 +274,8 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 .ak-skilltree__tip strong {
   display: block;
   margin-bottom: 0.15rem;
-  font-family: var(--ak-font-serif);
-  font-size: 0.84rem;
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-body);
   color: var(--ak-ink);
 }
 
@@ -283,7 +287,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 .ak-skilltree__tip-meta {
   display: block;
   margin-top: 0.3rem;
-  font-size: 0.66rem;
+  font-size: var(--ak-fs-micro);
   letter-spacing: 0.04em;
   color: var(--ak-gold-dark);
 }
@@ -312,8 +316,8 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
   gap: 0.5rem;
   margin: 0;
   padding: 0.7rem 0.1rem;
-  font-family: var(--ak-font-serif);
-  font-size: 0.98rem;
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-h3);
   font-weight: 600;
   color: var(--ak-ink);
   background-color: transparent;
@@ -358,7 +362,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 .ak-skilltree__mobile summary .ak-skilltree__m-count {
   flex: none;
   font-family: var(--ak-font-sans);
-  font-size: 0.66rem;
+  font-size: var(--ak-fs-micro);
   font-weight: 400;
   color: var(--ak-ink-soft);
 }
@@ -366,7 +370,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 .ak-skilltree__mobile h4 {
   margin: 0.9rem 0 0.35rem;
   font-family: var(--ak-font-mono);
-  font-size: 0.66rem;
+  font-size: var(--ak-fs-micro);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -379,7 +383,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 }
 
 .md-typeset .ak-skilltree__m-node a {
-  font-size: 0.8rem;
+  font-size: var(--ak-fs-body);
   font-weight: 600;
   color: var(--ak-ink);
   text-decoration: none;
@@ -387,7 +391,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 
 .ak-skilltree__m-node p {
   margin: 0.15rem 0 0;
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-small);
   line-height: 1.65;
   color: var(--ak-ink-soft);
 }
@@ -395,7 +399,7 @@ body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
 .ak-skilltree__mobile-more {
   display: inline-block;
   margin-top: 0.8rem;
-  font-size: 0.74rem;
+  font-size: var(--ak-fs-small);
   font-weight: 600;
   color: var(--ak-gold-dark);
 }

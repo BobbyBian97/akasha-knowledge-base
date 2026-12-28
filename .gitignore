@@ -28,3 +28,6 @@ deploy/deploy.local.json
 
 # superpowers 本地工作流状态
 /.superpowers/
+
+# 字体子集构建缓存
+/.cache/

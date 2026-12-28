@@ -424,7 +424,7 @@ body[data-md-color-scheme="slate"] .ak-mascot {
 }
 
 .ak-mascot__zzz text {
-  font-family: var(--ak-font-serif);
+  font-family: var(--ak-font-sans);
   font-size: 13px;
   font-weight: 600;
   fill: var(--ak-m-trim);

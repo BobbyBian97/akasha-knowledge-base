@@ -237,6 +237,96 @@ class DecorativeAssetsTests(unittest.TestCase):
         self.assertIn("240", adr)
 
 
+class TypographyAndLayoutTests(unittest.TestCase):
+    """自托管程序员字体、14px 字号基线与全宽贴边布局（ADR 0006）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.css = {
+            path.name: path.read_text(encoding="utf-8")
+            for path in (ROOT / "content" / "assets" / "stylesheets").glob("*.css")
+        }
+        cls.akasha_css = cls.css["akasha.css"]
+        cls.ui_css = cls.css["akasha-ui.css"]
+
+    def test_font_subsets_and_licenses_exist(self):
+        fonts = ROOT / "content" / "assets" / "fonts"
+        for name in ("JetBrainsMono-subset.woff2", "NotoSansSC-subset.woff2"):
+            path = fonts / name
+            self.assertTrue(path.is_file(), name)
+            data = path.read_bytes()
+            self.assertEqual(data[:4], b"wOF2", name)
+            self.assertLess(len(data), 2 * 1024 * 1024, name)
+        for name in ("OFL-JetBrainsMono.txt", "OFL-NotoSansSC.txt"):
+            path = fonts / name
+            self.assertTrue(path.is_file(), name)
+            self.assertIn("SIL Open Font License", path.read_text(encoding="utf-8"))
+
+    def test_fonts_are_self_hosted_and_used_sitewide(self):
+        self.assertIn('font-family: "JetBrains Mono"', self.akasha_css)
+        self.assertIn('font-family: "Noto Sans SC"', self.akasha_css)
+        self.assertIn('url("../fonts/JetBrainsMono-subset.woff2")', self.akasha_css)
+        self.assertIn('url("../fonts/NotoSansSC-subset.woff2")', self.akasha_css)
+        self.assertIn('--ak-font-sans: "JetBrains Mono", "Noto Sans SC"', self.akasha_css)
+        for forbidden in (
+            "fonts.googleapis.com",
+            "fonts.gstatic.com",
+            "--ak-font-serif",
+            "SimSun",
+            "Georgia",
+        ):
+            for name, text in self.css.items():
+                self.assertNotIn(forbidden, text, name)
+
+        config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+        self.assertIn("custom_dir: overrides", config)
+        override = (ROOT / "overrides" / "main.html").read_text(encoding="utf-8")
+        self.assertIn("rel=\"preload\"", override)
+        self.assertIn("JetBrainsMono-subset.woff2", override)
+        self.assertIn("NotoSansSC-subset.woff2", override)
+
+        script = ROOT / "scripts" / "subset_fonts.py"
+        self.assertTrue(script.is_file())
+        script_text = script.read_text(encoding="utf-8")
+        self.assertIn("gb2312", script_text.lower())
+        self.assertIn("sha256", script_text.lower())
+
+    def test_full_bleed_layout_and_type_scale(self):
+        for token in (
+            "--ak-shell-pad: 1.25rem",
+            "--ak-sidebar-left: 14rem",
+            "--ak-sidebar-right: 12.1rem",
+            "--ak-fs-body: 14px",
+            "--ak-fs-ui: 13px",
+            "max-width: none",
+        ):
+            self.assertIn(token, self.akasha_css)
+        self.assertIn("max-width: 760px", self.akasha_css)
+        self.assertIn(":has(.ak-home) {\n  max-width: 1320px;", self.akasha_css)
+        self.assertIn(":has(.ak-mapnav) {\n  max-width: 1240px;", self.ui_css)
+        self.assertNotIn("max-width: 80rem", self.ui_css)
+        self.assertNotIn("max-width: 1040px", self.ui_css)
+        self.assertNotIn("max-width: 1080px", self.css["akasha.css"])
+
+    def test_adr_records_layout_fonts_and_14px_baseline(self):
+        adr = (
+            ROOT / "docs" / "adr" / "0006-full-bleed-layout-programmer-fonts-14px.md"
+        ).read_text(encoding="utf-8")
+        for token in (
+            "760px",
+            "1240px",
+            "1320px",
+            "14rem",
+            "12.1rem",
+            "1.25rem",
+            "14px",
+            "JetBrains Mono",
+            "Noto Sans SC",
+            "subset_fonts.py",
+        ):
+            self.assertIn(token, adr)
+
+
 class OnPageMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.config = {"config_file_path": str(ROOT / "mkdocs.yml")}

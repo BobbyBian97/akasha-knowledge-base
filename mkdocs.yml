@@ -11,8 +11,9 @@ use_directory_urls: true
 theme:
   name: material
   language: zh
-  # 中国大陆访问 Google Fonts 不稳定，改用本地系统字体栈（见 extra.css）。
+  # 字体自托管（JetBrains Mono + Noto Sans SC 子集，见 scripts/subset_fonts.py 与 ADR 0006），不走 Google Fonts。
   font: false
+  custom_dir: overrides
   logo: assets/images/akasha-mark.svg
   favicon: assets/images/favicon.svg
   features:

@@ -40,9 +40,9 @@ body[data-md-color-scheme="slate"] {
    -------------------------------------------------------------------------- */
 
 .md-typeset {
-  font-size: 0.9rem;
-  line-height: 1.85;
-  letter-spacing: 0.012em;
+  font-size: var(--ak-fs-body);
+  line-height: 1.8;
+  letter-spacing: 0.005em;
 }
 
 .md-typeset p {
@@ -50,7 +50,7 @@ body[data-md-color-scheme="slate"] {
 }
 
 .md-typeset h1 {
-  font-size: clamp(1.8rem, 1.45rem + 1.3vw, 2.2rem);
+  font-size: var(--ak-fs-h1);
   line-height: 1.28;
   letter-spacing: 0.03em;
   margin-bottom: 0.7em;
@@ -58,7 +58,7 @@ body[data-md-color-scheme="slate"] {
 
 .md-typeset h2 {
   position: relative;
-  font-size: 1.4rem;
+  font-size: var(--ak-fs-h2);
   line-height: 1.4;
   letter-spacing: 0.02em;
   margin-top: 2.4em;
@@ -76,7 +76,7 @@ body[data-md-color-scheme="slate"] {
 }
 
 .md-typeset h3 {
-  font-size: 1.12rem;
+  font-size: var(--ak-fs-h3);
   line-height: 1.5;
   letter-spacing: 0.02em;
   margin-top: 1.9em;
@@ -94,7 +94,7 @@ body[data-md-color-scheme="slate"] {
 }
 
 .md-typeset h4 {
-  font-size: 0.95rem;
+  font-size: var(--ak-fs-body);
   letter-spacing: 0.04em;
   color: var(--ak-ink);
 }
@@ -128,7 +128,7 @@ body[data-md-color-scheme="slate"] {
 }
 
 .md-typeset table:not([class]) {
-  font-size: 0.78rem;
+  font-size: var(--ak-fs-ui);
   border-radius: var(--ak-radius-md);
 }
 
@@ -137,7 +137,7 @@ body[data-md-color-scheme="slate"] {
 }
 
 .md-typeset table:not([class]) th {
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-small);
   letter-spacing: 0.04em;
   background-color: var(--ak-paper-3);
 }
@@ -207,12 +207,8 @@ body[data-md-color-scheme="slate"] {
    Map page — sticky domain nav, chapter blocks
    -------------------------------------------------------------------------- */
 
-.md-main__inner:has(.ak-mapnav) {
-  max-width: 80rem;
-}
-
 .md-content__inner:has(.ak-mapnav) {
-  max-width: 1040px;
+  max-width: 1240px;
 }
 
 .ak-mapnav {
@@ -237,9 +233,9 @@ body[data-md-color-scheme="slate"] {
   align-items: center;
   gap: 0.35rem;
   flex: none;
-  min-height: 34px;
+  min-height: 32px;
   padding: 0.25rem 0.65rem;
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-small);
   line-height: 1.4;
   color: var(--ak-ink-soft);
   background-color: var(--ak-paper-2);
@@ -266,13 +262,13 @@ body[data-md-color-scheme="slate"] {
 
 .ak-mapnav__num {
   font-family: var(--ak-font-mono);
-  font-size: 0.62rem;
+  font-size: var(--ak-fs-micro);
   opacity: 0.72;
 }
 
 .ak-mapnav__count {
   font-family: var(--ak-font-mono);
-  font-size: 0.6rem;
+  font-size: 10px;
   padding: 0.05rem 0.3rem;
   border-radius: 999px;
   background-color: rgba(0, 0, 0, 0.08);
@@ -285,7 +281,7 @@ body[data-md-color-scheme="slate"] {
 .md-typeset .ak-chapter__kicker {
   margin: 3.2rem 0 0.3rem;
   font-family: var(--ak-font-mono);
-  font-size: 0.64rem;
+  font-size: var(--ak-fs-micro);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ak-gold-dark);
@@ -303,12 +299,12 @@ body[data-md-color-scheme="slate"] {
 
 .md-typeset h2[id^="domain-"] {
   margin-top: 0.25em;
-  font-size: 1.5rem;
+  font-size: 24px;
 }
 
 .md-typeset .ak-chapter__desc {
   margin: -0.25em 0 1.4em;
-  font-size: 0.84rem;
+  font-size: var(--ak-fs-ui);
   color: var(--ak-ink-soft);
 }
 
@@ -349,7 +345,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
   gap: 0.25rem 0.45rem;
   margin: 0.1rem 0 0.9rem;
   font-family: var(--ak-font-mono);
-  font-size: 0.68rem;
+  font-size: var(--ak-fs-small);
   letter-spacing: 0.02em;
   color: var(--ak-ink-soft);
 }
@@ -389,14 +385,14 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
   display: block;
   margin-bottom: 0.3rem;
   font-family: var(--ak-font-mono);
-  font-size: 0.62rem;
+  font-size: var(--ak-fs-micro);
   letter-spacing: 0.14em;
   color: var(--ak-gold-dark);
 }
 
 .md-typeset .ak-senior-bar__text {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: var(--ak-fs-body);
   line-height: 1.8;
   color: var(--ak-ink);
 }
@@ -417,7 +413,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
   min-height: 30px;
   padding: 0.18rem 0.65rem;
   font-family: var(--ak-font-sans);
-  font-size: 0.66rem;
+  font-size: var(--ak-fs-small);
   letter-spacing: 0.06em;
   color: var(--ak-ink-soft);
   background-color: transparent;
@@ -462,24 +458,24 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
 
 .ak-skilltree__focus-kicker {
   font-family: var(--ak-font-mono);
-  font-size: 0.62rem;
+  font-size: var(--ak-fs-micro);
   letter-spacing: 0.12em;
   color: var(--ak-gold-dark);
 }
 
 .ak-skilltree__focus-name {
-  font-family: var(--ak-font-serif);
-  font-size: 1rem;
+  font-family: var(--ak-font-sans);
+  font-size: var(--ak-fs-h3);
   color: var(--ak-ink);
 }
 
 .ak-skilltree__focus-summary {
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-small);
   color: var(--ak-ink-soft);
 }
 
 .ak-skilltree__focus-count {
-  font-size: 0.68rem;
+  font-size: var(--ak-fs-small);
   color: var(--ak-ink-soft);
 }
 
@@ -491,7 +487,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
 }
 
 .md-typeset .ak-skilltree__focus-link {
-  font-size: 0.72rem;
+  font-size: var(--ak-fs-small);
   font-weight: 600;
   color: var(--ak-gold-dark);
   text-decoration: none;
@@ -499,10 +495,10 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
 }
 
 .ak-skilltree__focus-reset {
-  min-height: 32px;
+  min-height: 30px;
   padding: 0.15rem 0.6rem;
   font-family: var(--ak-font-sans);
-  font-size: 0.68rem;
+  font-size: var(--ak-fs-small);
   color: var(--ak-ink);
   background-color: var(--ak-paper);
   border: 1px solid var(--ak-border-strong);
@@ -549,7 +545,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
   min-height: 44px;
   padding: 0.4rem 0.7rem;
   font-family: var(--ak-font-sans);
-  font-size: 0.8rem;
+  font-size: var(--ak-fs-body);
   color: var(--ak-ink);
   background-color: var(--ak-paper);
   border: 1px solid var(--ak-border-strong);
@@ -565,7 +561,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
 .ak-skilltree__filter-count {
   flex: none;
   font-family: var(--ak-font-mono);
-  font-size: 0.64rem;
+  font-size: var(--ak-fs-micro);
   color: var(--ak-ink-soft);
   white-space: nowrap;
 }
@@ -573,7 +569,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
 .ak-skilltree__empty {
   margin: 0;
   padding: 0.8rem 0.9rem;
-  font-size: 0.74rem;
+  font-size: var(--ak-fs-small);
   color: var(--ak-ink-soft);
 }
 
@@ -632,7 +628,7 @@ body:has(.ak-mapnav) .md-typeset table:not([class]):has(th:nth-child(3):last-chi
 
 @media screen and (max-width: 59.984375em) {
   .ak-breadcrumb {
-    font-size: 0.64rem;
+    font-size: var(--ak-fs-micro);
   }
 
   .md-typeset .ak-chapter__kicker {
