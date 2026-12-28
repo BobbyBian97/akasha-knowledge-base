@@ -468,6 +468,76 @@ class ImageViewerTests(unittest.TestCase):
             self.assertIn(token, adr)
 
 
+class HashmapDemoTests(unittest.TestCase):
+    """HashMap 笔记内嵌的「存放过程动画」（桶与链表，见 ADR 0008）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.js = (ROOT / "content" / "assets" / "javascripts" / "akasha-hashmap-demo.js").read_text(
+            encoding="utf-8"
+        )
+        cls.css = (ROOT / "content" / "assets" / "stylesheets" / "akasha-hashmap-demo.css").read_text(
+            encoding="utf-8"
+        )
+        cls.note = (
+            ROOT / "content" / "backend" / "java" / "java-collections" / "hashmap-principles.md"
+        ).read_text(encoding="utf-8")
+        cls.config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+
+    def test_demo_assets_are_registered(self):
+        self.assertIn("assets/stylesheets/akasha-hashmap-demo.css", self.config)
+        self.assertIn("assets/javascripts/akasha-hashmap-demo.js", self.config)
+
+    def test_demo_is_self_contained_without_third_party_dependencies(self):
+        for forbidden in ("http://", "https://", "cdn.", "require(", "import "):
+            self.assertNotIn(forbidden, self.js, forbidden)
+            self.assertNotIn(forbidden, self.css, forbidden)
+
+    def test_demo_shows_buckets_and_linked_lists(self):
+        for token in (
+            "data-ak-hashmap-demo",
+            "CAPACITY = 8",
+            'key: "apple"',
+            'key: "mocha"',
+            "javaHash",
+            "Math.imul",
+            ">>> 16",
+            "尾插",
+            "覆盖",
+            "沿链表",
+            "is-enter",
+            "is-probe",
+            "is-update",
+            "setTimeout",
+        ):
+            self.assertIn(token, self.js, token)
+
+    def test_demo_controls_and_accessibility_markers(self):
+        for token in ("播放", "下一步", "重置", "aria-live", "prefers-reduced-motion", "role", "aria-label"):
+            self.assertIn(token, self.js, token)
+        for token in (
+            ".ak-hm-demo",
+            "@keyframes ak-hm-node-in",
+            "@keyframes ak-hm-arrow-in",
+            "@keyframes ak-hm-node-update",
+            "prefers-reduced-motion",
+            "grid-template-columns: 1fr 1fr",
+        ):
+            self.assertIn(token, self.css, token)
+
+    def test_note_embeds_animation_between_core_points_and_advanced(self):
+        self.assertIn("## 存放过程动画", self.note)
+        self.assertLess(self.note.index("## 核心要点"), self.note.index("## 存放过程动画"))
+        self.assertLess(self.note.index("## 存放过程动画"), self.note.index("## 进阶视角"))
+        self.assertIn("data-ak-hashmap-demo", self.note)
+        self.assertIn("ak-hm-demo__fallback", self.note)
+
+    def test_adr_records_hashmap_animation_decision(self):
+        adr = (ROOT / "docs" / "adr" / "0008-hashmap-put-animation.md").read_text(encoding="utf-8")
+        for token in ("8 个桶", "尾插", "覆盖", "prefers-reduced-motion", "[data-ak-hashmap-demo]", "akasha-hashmap-demo.js"):
+            self.assertIn(token, adr)
+
+
 class OnPageMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.config = {"config_file_path": str(ROOT / "mkdocs.yml")}
