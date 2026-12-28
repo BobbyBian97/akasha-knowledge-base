@@ -102,6 +102,7 @@ nav:
       - ai/index.md
       - Claude Code 上下文装配与规则系统: ai/claude-code-context-and-rules.md
       - Superpowers 技能体系: ai/superpowers-skill-system.md
+      - Matt Pocock 技能体系: ai/mattpocock-skill-system.md
   - 数据库:
       - database/index.md
       - 向量数据库: database/vector-database.md

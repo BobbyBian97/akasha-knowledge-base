@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1540" viewBox="0 0 1680 1540" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Matt Pocock 技能体系与学习图</title>
+<desc id="diagram-desc">四阶段色带覆盖起步与配置、想清楚再动手、实现与质量、元技能与写作，共 39 个技能；标出主流程、三条入口支线、词汇层与支撑关系。</desc>
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#1e2732"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#2f527f"/></marker>
+<marker id="ah-red" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#a5342e"/></marker>
+<marker id="ah-gold" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#a77b2d"/></marker>
+<marker id="ah-purple" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#6b3f5e"/></marker>
+</defs>
+<rect width="1680" height="1540" fill="#f8f2e4"/>
+<rect x="24" y="24" width="1632" height="1492" rx="18" fill="none" stroke="#d9cdb4" stroke-width="1.2"/>
+<text x="64" y="58" font-family="'Noto Serif CJK SC','Source Han Serif SC','Songti SC','STSong','SimSun',serif" font-size="36" font-weight="700" fill="#1e2732" letter-spacing="0.5">Matt Pocock 技能体系与学习图</text>
+<line x1="64" y1="74" x2="596" y2="74" stroke="#a77b2d" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+<text x="64" y="101" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="16.5" fill="#4b5563">解析基线 a4351dd（2026-12-27）· 4 类 / 39 个技能（24 user-invoked + 15 model-invoked）· 色带 = 学习路径四阶段</text>
+<rect x="1120" y="28" width="500" height="96" rx="12" fill="#f3ecdc" stroke="#c3b393" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="1134" y="44" width="3" height="64" rx="1.5" fill="#a77b2d" opacity="0.55"/>
+<text x="1150" y="52" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#4b5563">卡片边框：深色实线 = user-invoked（你显式调用） · 虚线 = model-invoked</text>
+<text x="1150" y="74" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#4b5563">色带 ①–④ = 学习路径四阶段 · 实线 = 主流程 · 蓝虚 = 驱动 / 审查</text>
+<text x="1150" y="96" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11.5" fill="#4b5563">红虚 = 调试 / 修复 · 金虚 = 词汇层 / 支撑 · β = in-progress（实验）</text>
+<rect x="40" y="126" width="1600" height="126" rx="16" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.9"/>
+<text x="58" y="152" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#a77b2d">① 起步与配置</text>
+<text x="58" y="176" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">每仓库一次，先配置再路由</text>
+<text x="58" y="196" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">所有工程技能的前置</text>
+<rect x="40" y="272" width="1600" height="420" rx="16" fill="#edf2f8" stroke="#2f527f" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.9"/>
+<text x="58" y="298" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#2f527f">② 想清楚再动手</text>
+<text x="58" y="322" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">先拷问，再动手</text>
+<text x="58" y="342" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">grilling 是内核原语</text>
+<rect x="40" y="712" width="1600" height="388" rx="16" fill="#eef4e9" stroke="#4f6b3a" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.9"/>
+<text x="58" y="738" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#4f6b3a">③ 实现与质量</text>
+<text x="58" y="762" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">ticket → tdd 内循环</text>
+<text x="58" y="782" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">→ 双轴审查 → PR → 复盘</text>
+<rect x="40" y="1120" width="1600" height="372" rx="16" fill="#f4ecf1" stroke="#6b3f5e" stroke-width="1.2" stroke-dasharray="8 6" opacity="0.9"/>
+<text x="58" y="1146" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#6b3f5e">④ 元技能与写作</text>
+<text x="58" y="1170" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">写作 / 学习 / 协作 / 实验</text>
+<text x="58" y="1190" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#4b5563">β = in-progress 实验技能</text>
+<path d="M 520,182 L 580,182" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 715,214 L 715,242 L 350,242 L 350,326" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 480,358 L 510,358" fill="none" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-gold)"/>
+<path d="M 720,358 L 750,358" fill="none" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-gold)"/>
+<path d="M 350,390 L 350,418 L 330,418 L 330,444" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 440,476 L 470,476" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 690,476 L 720,476" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 940,476 L 970,476" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1345,508 L 1345,534 L 830,534 L 830,508" fill="none" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-gold)"/>
+<path d="M 1085,508 L 1085,684 L 605,684 L 605,764" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 440,796 L 490,796" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 620,828 L 620,852 L 1195,852 L 1195,828" fill="none" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-blue)"/>
+<path d="M 900,828 L 900,838 L 1150,838 L 1150,828" fill="none" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-blue)"/>
+<path d="M 1310,796 L 1350,796" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1475,828 L 1475,862 L 1215,862 L 1215,882" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1330,914 L 1360,914" fill="none" stroke="#1e2732" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 615,946 L 615,976 L 1475,976 L 1475,946" fill="none" stroke="#a5342e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-red)"/>
+<path d="M 615,882 L 615,860 L 930,860 L 930,882" fill="none" stroke="#a5342e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-red)"/>
+<path d="M 820,882 L 820,874 L 465,874 L 465,420 L 400,420 L 400,390" fill="none" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-gold)"/>
+<path d="M 470,1177 L 500,1177" fill="none" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-gold)"/>
+<path d="M 345,1148 L 345,1136 L 890,1136 L 890,1148" fill="none" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ah-gold)"/>
+<rect x="243" y="153" width="280" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="240" y="150" width="280" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="254" y="175" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">setup-matt-pocock-skills</text>
+<text x="254" y="196" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">一次性配置仓库：tracker / 标签 / 文档布局</text>
+<rect x="583" y="153" width="270" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="580" y="150" width="270" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="594" y="175" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">ask-matt</text>
+<text x="594" y="196" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">路由：先问该用哪个 skill / flow</text>
+<rect x="223" y="329" width="260" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="326" width="260" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="234" y="351" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">grill-with-docs</text>
+<text x="234" y="372" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">拷问并就地写 GLOSSARY / ADR</text>
+<rect x="513" y="329" width="210" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="510" y="326" width="210" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="524" y="351" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">grilling</text>
+<text x="524" y="372" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">frontier 轮次 + 每题推荐答案</text>
+<rect x="753" y="329" width="250" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="750" y="326" width="250" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="764" y="351" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">domain-modeling</text>
+<text x="764" y="372" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">领域词汇与 ADR（词汇层）</text>
+<rect x="1033" y="329" width="230" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1030" y="326" width="230" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="1044" y="351" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">grill-me</text>
+<text x="1044" y="372" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">无仓库时的无状态拷问</text>
+<rect x="1293" y="329" width="250" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1290" y="326" width="250" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="1304" y="351" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">to-questionnaire</text>
+<text x="1304" y="372" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">把缺口变成给他人填的问卷</text>
+<rect x="223" y="447" width="220" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="444" width="220" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="234" y="469" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">prototype</text>
+<text x="234" y="490" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">一次性原型回答设计问题</text>
+<rect x="473" y="447" width="220" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="470" y="444" width="220" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="484" y="469" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">handoff</text>
+<text x="484" y="490" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">交接文档（原型往返 / 换会话）</text>
+<rect x="723" y="447" width="220" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="720" y="444" width="220" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="734" y="469" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">to-spec</text>
+<text x="734" y="490" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">对话综合成 spec（不再访谈）</text>
+<rect x="973" y="447" width="230" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="970" y="444" width="230" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="984" y="469" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">to-tickets</text>
+<text x="984" y="490" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">拆垂直切片 ticket + 阻塞边</text>
+<rect x="1233" y="447" width="230" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1230" y="444" width="230" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="1244" y="469" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">wayfinder</text>
+<text x="1244" y="490" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">超大会话工作的决策地图</text>
+<rect x="223" y="563" width="250" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="560" width="250" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="234" y="585" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">research</text>
+<text x="234" y="606" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">背景代理查一手资料并落成笔记</text>
+<rect x="223" y="767" width="220" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="764" width="220" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="234" y="789" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">triage</text>
+<text x="234" y="810" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">issue / PR 分诊为 agent brief</text>
+<rect x="493" y="767" width="230" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="490" y="764" width="230" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="504" y="789" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">implement</text>
+<text x="504" y="810" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">按 ticket：tdd → review → commit</text>
+<rect x="783" y="767" width="260" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="780" y="764" width="260" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="794" y="789" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">implement-spec</text>
+<text x="794" y="810" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">整份 spec 并发子代理 + 集成分支</text>
+<rect x="1083" y="767" width="230" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1080" y="764" width="230" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1094" y="789" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">tdd</text>
+<text x="1094" y="810" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">红→绿循环；测试在预同意 seam</text>
+<rect x="1353" y="767" width="250" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1350" y="764" width="250" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1364" y="789" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">code-review</text>
+<text x="1364" y="810" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">Standards + Spec 双轴并行审查</text>
+<rect x="223" y="885" width="240" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="882" width="240" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="234" y="907" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">codebase-design</text>
+<text x="234" y="928" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">深模块词汇：module / seam / depth</text>
+<rect x="493" y="885" width="250" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="490" y="882" width="250" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="504" y="907" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">diagnosing-bugs</text>
+<text x="504" y="928" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">紧反馈环 → 最小化 → 假设 → 修</text>
+<rect x="783" y="885" width="300" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="780" y="882" width="300" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="794" y="907" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#1e2732">improve-codebase-architecture</text>
+<text x="794" y="928" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">扫 deepening 机会 → HTML 报告 → 拷问</text>
+<rect x="1123" y="885" width="210" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1120" y="882" width="210" height="64" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1134" y="907" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">pr</text>
+<text x="1134" y="928" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">PR 正文：图 + 证据 + 风险</text>
+<rect x="1363" y="885" width="240" height="64" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1360" y="882" width="240" height="64" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="1374" y="907" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">retro</text>
+<text x="1374" y="928" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">复盘会话，只改 agent 环境</text>
+<rect x="223" y="1151" width="250" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="1148" width="250" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="234" y="1173" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">writing-fragments</text>
+<text x="234" y="1194" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">写作 explore：挖碎片（grilling）</text>
+<circle cx="452" cy="1163" r="10" fill="#6b3f5e"/>
+<text x="452" y="1167" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="503" y="1151" width="240" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="500" y="1148" width="240" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="514" y="1173" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">writing-beats</text>
+<text x="514" y="1194" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">写作 exploit：beat 旅程</text>
+<circle cx="722" cy="1163" r="10" fill="#6b3f5e"/>
+<text x="722" y="1167" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="773" y="1151" width="240" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="770" y="1148" width="240" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="784" y="1173" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">writing-shape</text>
+<text x="784" y="1194" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">写作 exploit：逐段塑形</text>
+<circle cx="992" cy="1163" r="10" fill="#6b3f5e"/>
+<text x="992" y="1167" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="1043" y="1151" width="280" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1040" y="1148" width="280" height="58" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1054" y="1173" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">writing-for-agents</text>
+<text x="1054" y="1194" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">写给 agent 的文档：指针 / 层级 / 修剪</text>
+<rect x="1353" y="1151" width="250" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1350" y="1148" width="250" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="1364" y="1173" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">teach</text>
+<text x="1364" y="1194" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">多会话有状态教学</text>
+<rect x="223" y="1235" width="230" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="1232" width="230" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="234" y="1257" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">claude-handoff</text>
+<text x="234" y="1278" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">handoff + claude --bg 后台接手</text>
+<circle cx="432" cy="1247" r="10" fill="#6b3f5e"/>
+<text x="432" y="1251" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="483" y="1235" width="200" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="480" y="1232" width="200" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="494" y="1257" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">wait-what</text>
+<text x="494" y="1278" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">没听懂就让 agent 重讲</text>
+<rect x="713" y="1235" width="220" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="710" y="1232" width="220" height="58" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="724" y="1257" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">wizard</text>
+<text x="724" y="1278" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">生成人工步骤 bash 向导</text>
+<rect x="963" y="1235" width="230" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="960" y="1232" width="230" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="974" y="1257" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">loop-me</text>
+<text x="974" y="1278" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">grill 出 workflow specs</text>
+<circle cx="1172" cy="1247" r="10" fill="#6b3f5e"/>
+<text x="1172" y="1251" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="1223" y="1235" width="240" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1220" y="1232" width="240" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="1234" y="1257" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">chief-of-staff</text>
+<text x="1234" y="1278" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">委派子代理 + 日期 wiki</text>
+<circle cx="1442" cy="1247" r="10" fill="#6b3f5e"/>
+<text x="1442" y="1251" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="223" y="1319" width="260" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="1316" width="260" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="234" y="1341" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">software-factory</text>
+<text x="234" y="1362" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">软件工厂设计词汇</text>
+<circle cx="462" cy="1331" r="10" fill="#6b3f5e"/>
+<text x="462" y="1335" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="513" y="1319" width="240" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="510" y="1316" width="240" height="58" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="524" y="1341" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">perfect-docs</text>
+<text x="524" y="1362" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">文档站目标态 + 自动检查</text>
+<circle cx="732" cy="1331" r="10" fill="#6b3f5e"/>
+<text x="732" y="1335" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="783" y="1319" width="270" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="780" y="1316" width="270" height="58" rx="12" fill="#fffdf7" stroke="#1e2732" stroke-width="1.8"/>
+<text x="794" y="1341" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">setup-ts-deep-modules</text>
+<text x="794" y="1362" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">dependency-cruiser 强制深模块</text>
+<circle cx="1032" cy="1331" r="10" fill="#6b3f5e"/>
+<text x="1032" y="1335" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="700" fill="#fffdf7" text-anchor="middle">β</text>
+<rect x="1083" y="1319" width="240" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1080" y="1316" width="240" height="58" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1094" y="1341" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">scaffold-exercises</text>
+<text x="1094" y="1362" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">AI Hero 练习目录脚手架</text>
+<rect x="1353" y="1319" width="250" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="1350" y="1316" width="250" height="58" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="1364" y="1341" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="14" font-weight="700" fill="#1e2732">migrate-to-shoehorn</text>
+<text x="1364" y="1362" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">测试 as 断言 → shoehorn 迁移</text>
+<rect x="223" y="1403" width="300" height="58" rx="12" fill="#1e2732" opacity="0.06"/>
+<rect x="220" y="1400" width="300" height="58" rx="12" fill="#fbf7ee" stroke="#8a7f6a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="234" y="1425" font-family="'Cascadia Code','JetBrains Mono','Consolas','DejaVu Sans Mono',monospace" font-size="12.5" font-weight="700" fill="#1e2732">git-guardrails-claude-code</text>
+<text x="234" y="1446" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#4b5563">Claude Code hook 拦危险 git 命令</text>
+<text x="220" y="644" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">金虚 = 调用 / 词汇层：grill-with-docs 调 grilling + domain-modeling；grill-me 也调 grilling。</text>
+<text x="220" y="666" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">prototype 经 handoff 往返；wayfinder 地图清晰后并入 to-spec；research 笔记与问卷回收结果喂回 grill-with-docs / to-spec。</text>
+<text x="900" y="707" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="11" fill="#6b6353">ticket + spec</text>
+<text x="220" y="1002" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">主流程：implement / implement-spec 驱动 tdd，收尾跑 code-review；需要 PR 时 pr 接管正文；retro 把教训变成环境改进。</text>
+<text x="220" y="1028" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">入口支线：triage → implement；diagnosing-bugs 修完在同会话 retro（缺少好 seam → improve-codebase-architecture）。</text>
+<text x="220" y="1054" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">improve-codebase-architecture 选中的深化想法回到阶段 ② 的 grill-with-docs；codebase-design 是 tdd 与架构巡检共用的词汇层。</text>
+<text x="560" y="1424" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">写作三件套：fragments（explore）→ beats / shape（两条 exploit 路线）；阶段 ④ 其余技能按需单独使用。</text>
+<text x="560" y="1446" font-family="'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" fill="#6b6353">β 与 misc 技能不进插件，用 npx skills@latest add mattpocock/skills --skill=&lt;name&gt; 单独安装。</text>
+</svg>
