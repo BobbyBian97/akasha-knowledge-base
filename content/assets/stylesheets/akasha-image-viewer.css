@@ -1,0 +1,312 @@
+/* Akasha image viewer — 参考 Element UI ImageViewer 的内容图片预览。 */
+
+.ak-viewer-ready .md-content__inner img {
+  cursor: zoom-in;
+}
+
+.ak-viewer[hidden],
+.ak-viewer [hidden] {
+  display: none !important;
+}
+
+.ak-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  color: #f3ecdb;
+  font-family: var(--ak-font-sans, "JetBrains Mono", "Noto Sans SC", sans-serif);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ak-viewer.is-open {
+  opacity: 1;
+}
+
+.ak-viewer__canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: rgba(12, 15, 20, 0.93);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ak-viewer__img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  background: #f8f2e4;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+}
+
+.ak-viewer.is-dragging .ak-viewer__img {
+  transition: none;
+  cursor: grabbing;
+}
+
+.ak-viewer.is-loading .ak-viewer__img,
+.ak-viewer.has-error .ak-viewer__img {
+  opacity: 0;
+}
+
+.ak-viewer__spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #d9b25f;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  animation: ak-viewer-spin 0.85s linear infinite;
+}
+
+.ak-viewer.is-loading .ak-viewer__spinner {
+  opacity: 1;
+}
+
+@keyframes ak-viewer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ak-viewer__error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 24, 32, 0.85);
+  color: #f3ecdb;
+  font-size: 14px;
+  display: none;
+}
+
+.ak-viewer.has-error .ak-viewer__error {
+  display: block;
+}
+
+.ak-viewer__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  pointer-events: none;
+}
+
+.ak-viewer__counter {
+  margin-left: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(18, 22, 30, 0.6);
+  color: #f3ecdb;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  pointer-events: auto;
+}
+
+.ak-viewer__close {
+  margin-left: auto;
+}
+
+.ak-viewer__icon-btn,
+.ak-viewer__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  background: rgba(18, 22, 30, 0.62);
+  color: #f3ecdb;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.ak-viewer__icon-btn:hover,
+.ak-viewer__nav:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.ak-viewer__icon-btn:active,
+.ak-viewer__nav:active {
+  transform: scale(0.94);
+}
+
+.ak-viewer button:focus-visible {
+  outline: 2px solid #e2b65c;
+  outline-offset: 2px;
+}
+
+.ak-viewer__icon-btn svg,
+.ak-viewer__nav svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ak-viewer__ratio {
+  font-family: var(--ak-font-mono, "JetBrains Mono", monospace);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.ak-viewer__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  transform: translateY(-50%);
+}
+
+.ak-viewer__nav:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.ak-viewer__nav--prev {
+  left: 18px;
+}
+
+.ak-viewer__nav--next {
+  right: 18px;
+}
+
+.ak-viewer__actions {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 24px);
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(18, 22, 30, 0.72);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+  transform: translateX(-50%);
+}
+
+.ak-viewer__actions .ak-viewer__icon-btn {
+  width: 40px;
+  height: 40px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.ak-viewer__actions .ak-viewer__icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+}
+
+.ak-viewer__divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+html.ak-viewer-open,
+html.ak-viewer-open body {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .ak-viewer__top {
+    padding: 10px 10px;
+  }
+
+  .ak-viewer__icon-btn,
+  .ak-viewer__nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ak-viewer__nav--prev {
+    left: 8px;
+  }
+
+  .ak-viewer__nav--next {
+    right: 8px;
+  }
+
+  .ak-viewer__actions {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 4px 8px;
+  }
+
+  .ak-viewer__actions .ak-viewer__icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .ak-viewer__icon-btn,
+  .ak-viewer__nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ak-viewer__actions .ak-viewer__icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ak-viewer,
+  .ak-viewer__img,
+  .ak-viewer__icon-btn,
+  .ak-viewer__nav {
+    transition: none;
+  }
+
+  .ak-viewer__spinner {
+    animation: none;
+  }
+}

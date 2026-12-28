@@ -55,6 +55,7 @@ extra_css:
   - assets/stylesheets/akasha-ui.css
   - assets/stylesheets/akasha-mascot.css
   - assets/stylesheets/akasha-meteor.css
+  - assets/stylesheets/akasha-image-viewer.css
 
 extra_javascript:
   - assets/javascripts/akasha.js
@@ -63,6 +64,7 @@ extra_javascript:
   - assets/javascripts/akasha-enhance.js
   - assets/javascripts/akasha-mascot.js
   - assets/javascripts/akasha-meteor.js
+  - assets/javascripts/akasha-image-viewer.js
 
 hooks:
   - hooks/skill_map.py

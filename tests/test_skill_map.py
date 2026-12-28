@@ -405,6 +405,69 @@ class CoreContainerGuideAndDiagramTests(unittest.TestCase):
             self.assertIn(token, spec)
 
 
+class ImageViewerTests(unittest.TestCase):
+    """内容图片预览查看器（Element UI ImageViewer 风格，见 ADR 0007）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.js = (ROOT / "content" / "assets" / "javascripts" / "akasha-image-viewer.js").read_text(
+            encoding="utf-8"
+        )
+        cls.css = (ROOT / "content" / "assets" / "stylesheets" / "akasha-image-viewer.css").read_text(
+            encoding="utf-8"
+        )
+        cls.config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+
+    def test_assets_are_registered(self):
+        self.assertIn("assets/stylesheets/akasha-image-viewer.css", self.config)
+        self.assertIn("assets/javascripts/akasha-image-viewer.js", self.config)
+
+    def test_viewer_is_self_contained_without_third_party_dependencies(self):
+        for forbidden in ("http://", "https://", "cdn.", "require(", "import ", "vue", "element-ui"):
+            self.assertNotIn(forbidden, self.js, forbidden)
+            self.assertNotIn(forbidden, self.css, forbidden)
+
+    def test_viewer_covers_elementui_features(self):
+        for token in (
+            'role", "dialog"',
+            "aria-modal",
+            "Escape",
+            "ArrowLeft",
+            "ArrowRight",
+            "wheel",
+            "pointerdown",
+            "setPointerCapture",
+            "zoom-in",
+            "zoom-out",
+            "rotate-left",
+            "rotate-right",
+            "toggle-mode",
+            "1:1",
+            "prefers-reduced-motion",
+            'CONTENT_SELECTOR = ".md-content__inner"',
+            "preventDefault",
+        ):
+            self.assertIn(token, self.js, token)
+
+    def test_viewer_style_is_modal_overlay_above_motion_layers(self):
+        for token in (
+            ".ak-viewer",
+            "position: fixed",
+            "z-index: 10000",
+            "touch-action: none",
+            "cursor: zoom-in",
+            "prefers-reduced-motion",
+            "pointer: coarse",
+            "ak-viewer-open",
+        ):
+            self.assertIn(token, self.css, token)
+
+    def test_adr_records_image_preview_decision(self):
+        adr = (ROOT / "docs" / "adr" / "0007-image-preview-viewer.md").read_text(encoding="utf-8")
+        for token in ("Element UI", "1:1", "Esc", "akasha-image-viewer.js", "第三方", "无 JavaScript"):
+            self.assertIn(token, adr)
+
+
 class OnPageMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.config = {"config_file_path": str(ROOT / "mkdocs.yml")}
