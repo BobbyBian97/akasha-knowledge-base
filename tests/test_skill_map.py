@@ -1,0 +1,171 @@
+import copy
+import importlib.util
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parent.parent
+HOOK_PATH = ROOT / "hooks" / "skill_map.py"
+
+
+def load_hook():
+    spec = importlib.util.spec_from_file_location("skill_map_hook", HOOK_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+hook = load_hook()
+
+
+class SkillMapDataTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = hook.load_data(hook.data_path(ROOT))
+
+    def test_repo_data_is_valid_with_expected_shape(self):
+        domains = self.data["domains"]
+        self.assertEqual(len(domains), 9)
+        nodes = [node for domain in domains for topic in domain["topics"] for node in topic["nodes"]]
+        self.assertEqual(len(nodes), 105)
+        self.assertEqual(len({node["id"] for node in nodes}), len(nodes))
+        for node in nodes:
+            self.assertTrue(node["senior_bar"].strip())
+
+    def test_validate_rejects_missing_senior_bar(self):
+        data = copy.deepcopy(self.data)
+        del data["domains"][0]["topics"][0]["nodes"][0]["senior_bar"]
+        with self.assertRaises(ValueError):
+            hook.validate(data)
+
+    def test_validate_rejects_duplicate_node_id(self):
+        data = copy.deepcopy(self.data)
+        first = data["domains"][0]["topics"][0]["nodes"][0]["id"]
+        data["domains"][1]["topics"][0]["nodes"][0]["id"] = first
+        with self.assertRaises(ValueError):
+            hook.validate(data)
+
+    def test_validate_rejects_empty_domains(self):
+        data = copy.deepcopy(self.data)
+        data["domains"] = []
+        with self.assertRaises(ValueError):
+            hook.validate(data)
+
+
+class RenderMarkdownTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = hook.load_data(hook.data_path(ROOT))
+        cls.markdown = hook.render_markdown(cls.data)
+
+    def test_contains_totals_and_every_node_anchor(self):
+        self.assertIn("# 资深 Java 开发工程师地图", self.markdown)
+        self.assertIn("| | **合计** | **30** | **105** |", self.markdown)
+        for domain in self.data["domains"]:
+            self.assertIn(f"{{#domain-{domain['id']}}}", self.markdown)
+            for topic in domain["topics"]:
+                self.assertIn(f"{{#topic-{topic['id']}}}", self.markdown)
+                for node in topic["nodes"]:
+                    self.assertIn(f'<span id="{node["id"]}"></span>', self.markdown)
+
+    def test_map_page_has_sticky_chips_and_chapter_kickers(self):
+        self.assertIn('<nav class="ak-mapnav"', self.markdown)
+        self.assertEqual(self.markdown.count('class="ak-mapnav__chip"'), 9)
+        self.assertEqual(self.markdown.count('class="ak-chapter__kicker"'), 9)
+        self.assertIn("## Java 集合 {#domain-java-collections}", self.markdown)
+        self.assertNotIn("## 1. Java 集合", self.markdown)
+
+    def test_note_column_renders_link_when_present(self):
+        data = copy.deepcopy(self.data)
+        data["domains"][0]["topics"][0]["nodes"][0]["note"] = "backend/java/java-collections/arraylist-resize/"
+        markdown = hook.render_markdown(data)
+        row = next(line for line in markdown.splitlines() if '<span id="arraylist-resize"></span>' in line)
+        self.assertIn("[笔记](java/java-collections/arraylist-resize.md)", row)
+
+    def test_validate_rejects_note_outside_note_dir(self):
+        data = copy.deepcopy(self.data)
+        data["domains"][0]["topics"][0]["nodes"][0]["note"] = "../elsewhere/page/"
+        with self.assertRaises(ValueError):
+            hook.validate(data)
+
+
+class NoteDataTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = hook.load_data(hook.data_path(ROOT))
+
+    def test_every_node_has_note_and_file(self):
+        nodes = list(hook.iter_nodes(self.data))
+        self.assertEqual(len(nodes), 105)
+        for _domain, _topic, node in nodes:
+            self.assertTrue(node.get("note"), node["id"])
+            src = hook.note_src_path(node)
+            self.assertTrue((ROOT / "content" / src).is_file(), src)
+
+    def test_note_files_match_data(self):
+        expected = {hook.note_src_path(node) for _d, _t, node in hook.iter_nodes(self.data)}
+        actual = {
+            path.relative_to(ROOT / "content").as_posix()
+            for path in (ROOT / "content" / "backend" / "java").rglob("*.md")
+        }
+        self.assertEqual(actual, expected)
+
+    def test_note_chrome_links_and_senior_bar(self):
+        domain, topic, node = next(hook.iter_nodes(self.data))
+        breadcrumb, senior_bar, footer = hook.note_chrome(self.data, domain, topic, node)
+        self.assertIn('class="ak-breadcrumb"', breadcrumb)
+        self.assertIn('href="../../../"', breadcrumb)
+        self.assertIn('href="../../../java-senior-map/#domain-java-collections"', breadcrumb)
+        self.assertIn('href="../../../java-senior-map/#topic-core-containers"', breadcrumb)
+        self.assertIn("资深达标线", senior_bar)
+        self.assertIn(node["senior_bar"], senior_bar)
+        self.assertIn("ak-senior-bar", senior_bar)
+        self.assertIn("(../../java-senior-map.md)", footer)
+        self.assertIn("(../../java-senior-map.md#arraylist-resize)", footer)
+        self.assertIn("(hashmap-principles.md)", footer)
+        self.assertNotIn("(arraylist-resize.md)", footer)
+
+    def test_on_page_markdown_injects_note_chrome(self):
+        config = {"config_file_path": str(ROOT / "mkdocs.yml")}
+        page = SimpleNamespace(file=SimpleNamespace(src_path="backend/java/java-collections/arraylist-resize.md"))
+        result = hook.on_page_markdown("# ArrayList 扩容与 fail-fast\n\n**一句话**：正文", page, config, None)
+        crumb_at = result.index('class="ak-breadcrumb"')
+        h1_at = result.index("# ArrayList 扩容与 fail-fast")
+        bar_at = result.index('class="ak-senior-bar"')
+        self.assertLess(crumb_at, h1_at)
+        self.assertLess(h1_at, bar_at)
+        self.assertIn("**一句话**：正文", result)
+        self.assertIn("所属地图", result)
+
+    def test_find_note_returns_none_for_unknown_page(self):
+        self.assertIsNone(hook._find_note(self.data, "backend/java/java-collections/unknown.md"))
+
+
+class OnPageMarkdownTests(unittest.TestCase):
+    def setUp(self):
+        self.config = {"config_file_path": str(ROOT / "mkdocs.yml")}
+
+    def _page(self, src_path):
+        return SimpleNamespace(file=SimpleNamespace(src_path=src_path))
+
+    def test_renders_map_page(self):
+        result = hook.on_page_markdown("placeholder", self._page("backend/java-senior-map.md"), self.config, None)
+        self.assertIn("## 地图总览", result)
+        self.assertNotIn("placeholder", result)
+
+    def test_accepts_windows_src_path(self):
+        result = hook.on_page_markdown(
+            "placeholder", self._page("backend\\java-senior-map.md"), self.config, None
+        )
+        self.assertIn("## 地图总览", result)
+
+    def test_leaves_other_pages_untouched(self):
+        other = "---\ntitle: x\n---\n\nhello"
+        self.assertEqual(
+            hook.on_page_markdown(other, self._page("backend/index.md"), self.config, None),
+            other,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

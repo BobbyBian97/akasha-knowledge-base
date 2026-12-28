@@ -17,7 +17,6 @@ theme:
   favicon: assets/images/favicon.svg
   features:
     - navigation.tabs
-    - navigation.sections
     - navigation.indexes
     - navigation.top
     - navigation.footer
@@ -51,10 +50,17 @@ theme:
 extra_css:
   - assets/stylesheets/akasha.css
   - assets/stylesheets/akasha-motion.css
+  - assets/stylesheets/akasha-skilltree.css
+  - assets/stylesheets/akasha-ui.css
 
 extra_javascript:
   - assets/javascripts/akasha.js
   - assets/javascripts/akasha-motion.js
+  - assets/javascripts/akasha-skilltree.js
+  - assets/javascripts/akasha-enhance.js
+
+hooks:
+  - hooks/skill_map.py
 
 plugins:
   - search:
@@ -95,3 +101,6 @@ nav:
   - 数据库:
       - database/index.md
       - 向量数据库: database/vector-database.md
+  - 后端:
+      - backend/index.md
+      - 资深 Java 开发工程师地图: backend/java-senior-map.md

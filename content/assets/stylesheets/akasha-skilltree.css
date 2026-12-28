@@ -1,0 +1,417 @@
+/* ==========================================================================
+   Akasha — 首页「点亮技能树」
+   径向星图式完整树：根 → 九域 → 主题 → 知识点；点亮为纯入场动效。
+   ========================================================================== */
+
+.ak-skilltree-section {
+  margin-top: 3rem;
+}
+
+.ak-skilltree-section .ak-section__head {
+  flex-wrap: wrap;
+}
+
+.ak-skilltree-section .ak-section__title {
+  white-space: nowrap;
+}
+
+.ak-skilltree {
+  position: relative;
+  border: 1px solid var(--ak-line);
+  border-radius: 0.45rem;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(201, 164, 92, 0.12), transparent 62%),
+    var(--ak-paper-2);
+  overflow: hidden;
+}
+
+body[data-md-color-scheme="slate"] .ak-skilltree {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(201, 164, 92, 0.14), transparent 62%),
+    rgba(21, 31, 41, 0.85);
+}
+
+.ak-skilltree__stage {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+}
+
+.ak-skilltree__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ak-skilltree__fallback {
+  margin: 0;
+  padding: 2rem 1.2rem;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ak-ink-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Tree elements
+   -------------------------------------------------------------------------- */
+
+.ak-tree-link {
+  --ak-op: 0.8;
+  fill: none;
+  stroke: var(--ak-line-strong);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: var(--ak-op);
+}
+
+.ak-tree-link--root {
+  --ak-op: 0.75;
+  stroke: var(--ak-gold);
+  stroke-width: 2;
+}
+
+.ak-tree-link--topic {
+  --ak-op: 0.55;
+  stroke: var(--ak-gold);
+  stroke-width: 1.3;
+}
+
+.ak-tree-link--leaf {
+  --ak-op: 0.4;
+  stroke: var(--ak-gold);
+  stroke-width: 0.9;
+}
+
+.ak-tree-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.ak-tree-node text {
+  font-family: var(--ak-font-serif);
+  fill: var(--ak-ink);
+  paint-order: stroke;
+  stroke: var(--ak-paper-2);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  user-select: none;
+}
+
+body[data-md-color-scheme="slate"] .ak-tree-node text {
+  stroke: #151f29;
+}
+
+.ak-tree-node--root .ak-tree-disc {
+  fill: var(--ak-paper);
+  stroke: var(--ak-gold);
+  stroke-width: 2;
+}
+
+body[data-md-color-scheme="slate"] .ak-tree-node--root .ak-tree-disc {
+  fill: #101820;
+}
+
+.ak-tree-node--root text {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  stroke-width: 0;
+}
+
+.ak-tree-node--root .ak-tree-root-sub {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  fill: var(--ak-gold-dark);
+}
+
+.ak-tree-node--domain .ak-tree-dot {
+  fill: var(--ak-paper);
+  stroke: var(--ak-gold-dark);
+  stroke-width: 2.4;
+}
+
+body[data-md-color-scheme="slate"] .ak-tree-node--domain .ak-tree-dot {
+  fill: #101820;
+}
+
+.ak-tree-node--domain text {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ak-tree-node--domain .ak-tree-count {
+  font-family: var(--ak-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  fill: var(--ak-ink-soft);
+  letter-spacing: 0;
+}
+
+.ak-tree-node--topic .ak-tree-dot {
+  fill: var(--ak-paper);
+  stroke: var(--ak-gold);
+  stroke-width: 1.8;
+}
+
+body[data-md-color-scheme="slate"] .ak-tree-node--topic .ak-tree-dot {
+  fill: #101820;
+}
+
+.ak-tree-node--leaf .ak-tree-dot {
+  fill: var(--ak-gold);
+  stroke: var(--ak-gold-dark);
+  stroke-width: 0.8;
+}
+
+.ak-tree-node--leaf .ak-tree-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.ak-tree-node:hover .ak-tree-dot,
+.ak-tree-node:focus-visible .ak-tree-dot {
+  stroke: var(--ak-seal);
+  stroke-width: 2.4;
+}
+
+.ak-tree-node:focus-visible .ak-tree-dot {
+  outline: none;
+}
+
+.ak-tree-node:focus-visible .ak-tree-ring {
+  stroke: var(--ak-seal);
+  stroke-width: 1.4;
+  fill: none;
+  opacity: 1;
+}
+
+.ak-tree-ring {
+  fill: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Lighting motion — purely visual, triggered once on scroll into view
+   -------------------------------------------------------------------------- */
+
+.ak-skilltree.is-animated .ak-tree-el {
+  opacity: 0;
+}
+
+.ak-skilltree.is-animated.is-lit .ak-tree-el {
+  opacity: 1;
+  transition:
+    opacity 420ms ease calc(var(--ak-i, 0) * 16ms),
+    transform 460ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--ak-i, 0) * 16ms);
+}
+
+.ak-skilltree.is-animated .ak-tree-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.55);
+}
+
+.ak-skilltree.is-animated.is-lit .ak-tree-node {
+  transform: scale(1);
+}
+
+.ak-skilltree.is-animated .ak-tree-link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.ak-skilltree.is-animated.is-lit .ak-tree-link {
+  stroke-dashoffset: 0;
+  opacity: var(--ak-op);
+  transition:
+    stroke-dashoffset 640ms ease calc(var(--ak-i, 0) * 16ms),
+    opacity 320ms ease calc(var(--ak-i, 0) * 16ms);
+}
+
+.ak-skilltree.is-lit .ak-tree-node--leaf .ak-tree-dot {
+  filter: drop-shadow(0 0 3px rgba(201, 164, 92, 0.65));
+}
+
+/* --------------------------------------------------------------------------
+   Tooltip
+   -------------------------------------------------------------------------- */
+
+.ak-skilltree__tip {
+  position: absolute;
+  z-index: 3;
+  max-width: 21rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.74rem;
+  line-height: 1.65;
+  color: var(--ak-ink);
+  background-color: var(--ak-paper);
+  border: 1px solid var(--ak-gold);
+  border-radius: 0.35rem;
+  box-shadow: var(--ak-shadow);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.ak-skilltree__tip.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.ak-skilltree__tip strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--ak-font-serif);
+  font-size: 0.84rem;
+  color: var(--ak-ink);
+}
+
+.ak-skilltree__tip-body {
+  display: block;
+  color: var(--ak-ink-soft);
+}
+
+.ak-skilltree__tip-meta {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ak-gold-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Narrow screens — degrade to a vertical list
+   -------------------------------------------------------------------------- */
+
+.ak-skilltree__mobile {
+  display: none;
+  padding: 0.25rem 0.9rem 1rem;
+}
+
+.ak-skilltree__mobile details {
+  border-bottom: 1px solid var(--ak-line);
+}
+
+.ak-skilltree__mobile details:last-of-type {
+  border-bottom: 0;
+}
+
+.md-typeset .ak-skilltree__mobile summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.7rem 0.1rem;
+  font-family: var(--ak-font-serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ak-ink);
+  background-color: transparent;
+  border: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.md-typeset .ak-skilltree__mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-typeset .ak-skilltree__mobile summary::before {
+  position: static;
+  display: inline-block;
+  flex: none;
+  width: auto;
+  height: auto;
+  content: "▸";
+  font-size: 0.78em;
+  line-height: 1;
+  color: var(--ak-gold);
+  background: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transition: transform 160ms ease;
+}
+
+.md-typeset .ak-skilltree__mobile details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.md-typeset .ak-skilltree__mobile summary::after {
+  content: none;
+  display: none;
+}
+
+.ak-skilltree__mobile summary .ak-skilltree__m-name {
+  flex: 1;
+}
+
+.ak-skilltree__mobile summary .ak-skilltree__m-count {
+  flex: none;
+  font-family: var(--ak-font-sans);
+  font-size: 0.66rem;
+  font-weight: 400;
+  color: var(--ak-ink-soft);
+}
+
+.ak-skilltree__mobile h4 {
+  margin: 0.9rem 0 0.35rem;
+  font-family: var(--ak-font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ak-gold-dark);
+}
+
+.ak-skilltree__m-node {
+  padding: 0.45rem 0;
+  border-top: 1px dashed var(--ak-line);
+}
+
+.md-typeset .ak-skilltree__m-node a {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ak-ink);
+  text-decoration: none;
+}
+
+.ak-skilltree__m-node p {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.65;
+  color: var(--ak-ink-soft);
+}
+
+.ak-skilltree__mobile-more {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ak-gold-dark);
+}
+
+@media screen and (max-width: 59.984375em) {
+  .ak-skilltree__stage {
+    display: none;
+  }
+
+  .ak-skilltree__mobile {
+    display: block;
+  }
+}
+
+@media print {
+  .ak-skilltree {
+    display: none !important;
+  }
+}

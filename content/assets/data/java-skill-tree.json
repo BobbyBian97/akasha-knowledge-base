@@ -1,0 +1,880 @@
+{
+  "title": "资深 Java 开发工程师",
+  "tagline": "九个能力域 · 一条从语言内核到系统架构的成长路径",
+  "map_url": "backend/java-senior-map/",
+  "domains": [
+    {
+      "id": "java-collections",
+      "name": "Java 集合",
+      "summary": "集合框架的源码机制、并发容器与工程选型。",
+      "topics": [
+        {
+          "id": "core-containers",
+          "name": "核心容器",
+          "nodes": [
+            {
+              "id": "arraylist-resize",
+              "name": "ArrayList 扩容与 fail-fast",
+              "senior_bar": "能讲清 1.5 倍扩容与 modCount 校验的源码路径，能在线上定位遍历中结构性修改引发的 ConcurrentModificationException 并给出安全写法。",
+              "note": "backend/java/java-collections/arraylist-resize/"
+            },
+            {
+              "id": "hashmap-principles",
+              "name": "HashMap 原理（JDK8）",
+              "senior_bar": "能讲透哈希扰动、树化阈值与扩容拆分的取舍，并能结合业务场景说明容量与负载因子如何影响内存和查询性能。",
+              "note": "backend/java/java-collections/hashmap-principles/"
+            },
+            {
+              "id": "hashmap-thread-safety",
+              "name": "HashMap 线程不安全、JDK7 vs JDK8",
+              "senior_bar": "能区分 JDK7 成环与 JDK8 丢数据两类故障，并能从 CPU 100% 的线程栈反推到并发使用 HashMap 的根因。",
+              "note": "backend/java/java-collections/hashmap-thread-safety/"
+            },
+            {
+              "id": "linkedhashmap-lru-treemap",
+              "name": "LinkedHashMap、LRU 与 TreeMap",
+              "senior_bar": "能基于访问顺序与 removeEldestEntry 实现可用的 LRU，并说清 LRU/LFU/W-TinyLFU 的淘汰差异与 TreeMap 的有序性代价。",
+              "note": "backend/java/java-collections/linkedhashmap-lru-treemap/"
+            }
+          ]
+        },
+        {
+          "id": "concurrent-collections",
+          "name": "并发容器",
+          "nodes": [
+            {
+              "id": "concurrenthashmap",
+              "name": "ConcurrentHashMap",
+              "senior_bar": "能讲清 JDK8 的 CAS + 桶头锁 + 协助扩容机制，并说明为何复合操作必须使用 computeIfAbsent 等原子方法以及禁止 null 的设计原因。",
+              "note": "backend/java/java-collections/concurrenthashmap/"
+            },
+            {
+              "id": "fail-fast-fail-safe",
+              "name": "fail-fast / fail-safe 与 CopyOnWriteArrayList",
+              "senior_bar": "能解释 fail-fast 与弱一致迭代器的保证边界，并判断 COW 在读多写少与写放大场景下是否值得使用。",
+              "note": "backend/java/java-collections/fail-fast-fail-safe/"
+            },
+            {
+              "id": "thread-safe-collection-choice",
+              "name": "线程安全集合怎么选",
+              "senior_bar": "能从读写比例、阻塞语义和一致性要求出发为列表、映射和队列选型，并避开 Hashtable 与 synchronizedXxx 的性能陷阱。",
+              "note": "backend/java/java-collections/thread-safe-collection-choice/"
+            }
+          ]
+        },
+        {
+          "id": "selection",
+          "name": "选型与原理",
+          "nodes": [
+            {
+              "id": "collection-framework-selection",
+              "name": "集合框架选型与实现对比",
+              "senior_bar": "能按查找、有序、去重、并发与内存开销几个维度对比 List / Set / Map 的主要实现，并能结合数据规模与读写模式给出选型及迁移代价。",
+              "note": "backend/java/java-collections/collection-framework-selection/"
+            },
+            {
+              "id": "immutable-collections-defensive-copy",
+              "name": "不可变集合与防御性拷贝",
+              "senior_bar": "能在跨线程与跨模块边界识别共享可变集合的风险，并说清 List.of、Collections.unmodifiableXxx 与 Stream.toList 在可变性上的区别。",
+              "note": "backend/java/java-collections/immutable-collections-defensive-copy/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "java-concurrency",
+      "name": "Java 并发",
+      "summary": "线程模型、锁与同步器、并发工具及线程池实践。",
+      "topics": [
+        {
+          "id": "thread-model",
+          "name": "线程与内存模型",
+          "nodes": [
+            {
+              "id": "thread-state-wait-sleep",
+              "name": "线程状态 & wait/sleep",
+              "senior_bar": "能准确区分六种线程状态与 wait / sleep / park 的锁释放语义，并能解释为什么 wait 必须在同步块中调用。",
+              "note": "backend/java/java-concurrency/thread-state-wait-sleep/"
+            },
+            {
+              "id": "jmm-happens-before",
+              "name": "JMM 与 happens-before",
+              "senior_bar": "能用 happens-before 规则解释可见性与有序性，并判断一段并发代码是否存在数据竞争而不只靠 volatile 经验。",
+              "note": "backend/java/java-concurrency/jmm-happens-before/"
+            },
+            {
+              "id": "volatile-dcl",
+              "name": "volatile 与 DCL 单例",
+              "senior_bar": "能讲清 volatile 的可见性、禁止重排序语义与 DCL 必须加 volatile 的原因，并说明它不保证原子性的边界。",
+              "note": "backend/java/java-concurrency/volatile-dcl/"
+            },
+            {
+              "id": "synchronized-lock-upgrade",
+              "name": "synchronized 原理与锁升级",
+              "senior_bar": "能讲清对象头 Mark Word 与偏向锁、轻量锁、重量锁的升级路径，并能结合锁消除、锁粗化解释 JIT 优化。",
+              "note": "backend/java/java-concurrency/synchronized-lock-upgrade/"
+            }
+          ]
+        },
+        {
+          "id": "locks",
+          "name": "锁与同步器",
+          "nodes": [
+            {
+              "id": "cas-aba-atomic",
+              "name": "CAS、ABA、Atomic 家族",
+              "senior_bar": "能解释 CAS 的 ABA 问题与版本号方案，并说明 Atomic 类在高竞争下的自旋开销及 LongAdder 的分段思想。",
+              "note": "backend/java/java-concurrency/cas-aba-atomic/"
+            },
+            {
+              "id": "aqs",
+              "name": "AQS",
+              "senior_bar": "能讲清 AQS 的 state、CLH 队列与独占/共享模式，并能从源码角度解释 ReentrantLock、Semaphore、CountDownLatch 如何复用它。",
+              "note": "backend/java/java-concurrency/aqs/"
+            },
+            {
+              "id": "reentrantlock-vs-synchronized",
+              "name": "ReentrantLock vs synchronized",
+              "senior_bar": "能从可中断、公平锁、条件队列与性能角度给出选型依据，并说明 tryLock 超时在防死锁中的用法。",
+              "note": "backend/java/java-concurrency/reentrantlock-vs-synchronized/"
+            },
+            {
+              "id": "threadlocal",
+              "name": "ThreadLocal",
+              "senior_bar": "能讲清 ThreadLocalMap 的弱引用键与内存泄漏成因，并能说明线程池场景下 remove 与上下文传递的正确做法。",
+              "note": "backend/java/java-concurrency/threadlocal/"
+            },
+            {
+              "id": "lock-concepts",
+              "name": "锁概念速记",
+              "senior_bar": "能在库存扣减、缓存刷新、任务调度等具体场景中选对锁类型，并说清争用、公平性、可重入与开销之间的取舍。",
+              "note": "backend/java/java-concurrency/lock-concepts/"
+            },
+            {
+              "id": "readwrite-stampedlock",
+              "name": "StampedLock 与读写锁",
+              "senior_bar": "能比较 ReentrantReadWriteLock 与 StampedLock 的读模式、乐观读与锁升级限制，并判断读多写少场景是否真正受益。",
+              "note": "backend/java/java-concurrency/readwrite-stampedlock/"
+            }
+          ]
+        },
+        {
+          "id": "concurrency-utils",
+          "name": "并发工具",
+          "nodes": [
+            {
+              "id": "completablefuture",
+              "name": "CompletableFuture",
+              "senior_bar": "能编排多阶段异步任务并正确处理异常与超时，能说清默认线程池的风险与自定义线程池、上下文传递的要点。",
+              "note": "backend/java/java-concurrency/completablefuture/"
+            },
+            {
+              "id": "countdownlatch-cyclicbarrier-semaphore",
+              "name": "CountDownLatch / CyclicBarrier / Semaphore",
+              "senior_bar": "能根据一次性等待、循环栅栏与资源许可三种语义选对同步器，并说明各自实现与复用差异。",
+              "note": "backend/java/java-concurrency/countdownlatch-cyclicbarrier-semaphore/"
+            },
+            {
+              "id": "future-callable-futuretask",
+              "name": "Future / Callable / FutureTask",
+              "senior_bar": "能讲清 FutureTask 的状态机与 get 阻塞行为，并说明为何生产代码更推荐 CompletableFuture 或带超时的任务提交。",
+              "note": "backend/java/java-concurrency/future-callable-futuretask/"
+            },
+            {
+              "id": "blocking-queue",
+              "name": "阻塞队列",
+              "senior_bar": "能比较 ArrayBlockingQueue、LinkedBlockingQueue、SynchronousQueue 与 DelayQueue 的容量、锁粒度与阻塞语义，并说明它们与线程池的关系。",
+              "note": "backend/java/java-concurrency/blocking-queue/"
+            }
+          ]
+        },
+        {
+          "id": "thread-pool",
+          "name": "线程池与实践",
+          "nodes": [
+            {
+              "id": "thread-pool-params",
+              "name": "线程池 7 参数与执行流程",
+              "senior_bar": "能准确复述核心线程数、最大线程数、队列与拒绝策略的执行顺序，并能从源码解释线程何时创建、复用与销毁。",
+              "note": "backend/java/java-concurrency/thread-pool-params/"
+            },
+            {
+              "id": "thread-pool-practice",
+              "name": "线程池实践：为什么不用 Executors、参数怎么设",
+              "senior_bar": "能按任务 CPU/IO 特性与流量模型测算参数，并给出队列容量、拒绝策略、监控与优雅关闭的落地方案。",
+              "note": "backend/java/java-concurrency/thread-pool-practice/"
+            },
+            {
+              "id": "deadlock",
+              "name": "死锁",
+              "senior_bar": "能说明死锁的四个必要条件与预防手段，并能通过 jstack 或线程转储定位线上 BLOCKED 与死锁线程。",
+              "note": "backend/java/java-concurrency/deadlock/"
+            },
+            {
+              "id": "forkjoinpool-parallel-stream",
+              "name": "ForkJoinPool 与并行流",
+              "senior_bar": "能解释工作窃取与分治思想，并判断并行流在何种数据规模和阻塞场景下会拖垮公共线程池。",
+              "note": "backend/java/java-concurrency/forkjoinpool-parallel-stream/"
+            },
+            {
+              "id": "virtual-threads",
+              "name": "虚拟线程与结构化并发",
+              "senior_bar": "能讲清虚拟线程与平台线程、载体线程的关系及 pinning 风险，并能判断何时适合替换线程池、何时不适用。",
+              "note": "backend/java/java-concurrency/virtual-threads/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jvm",
+      "name": "JVM",
+      "summary": "运行时内存、类加载、垃圾收集与线上调优排障。",
+      "topics": [
+        {
+          "id": "memory-objects",
+          "name": "内存与对象",
+          "nodes": [
+            {
+              "id": "jvm-runtime-memory",
+              "name": "JVM 运行时内存区域",
+              "senior_bar": "能区分堆、方法区、虚拟机栈、本地方法栈、程序计数器与直接内存的归属和溢出表现，并能定位 OOM 发生在哪块区域。",
+              "note": "backend/java/jvm/jvm-runtime-memory/"
+            },
+            {
+              "id": "object-layout",
+              "name": "对象创建、内存布局、访问方式",
+              "senior_bar": "能说清对象头、实例数据、对齐填充与指针压缩，并能据此估算对象大小与堆内存占用。",
+              "note": "backend/java/jvm/object-layout/"
+            }
+          ]
+        },
+        {
+          "id": "class-loading-execution",
+          "name": "类加载与执行",
+          "nodes": [
+            {
+              "id": "class-loading-parent-delegation",
+              "name": "类加载与双亲委派",
+              "senior_bar": "能讲清类加载生命周期与双亲委派的作用，并能解释 Tomcat、SPI 等场景为何要打破双亲委派以及如何自定义类加载器。",
+              "note": "backend/java/jvm/class-loading-parent-delegation/"
+            },
+            {
+              "id": "interpreter-jit",
+              "name": "解释执行与 JIT",
+              "senior_bar": "能说明解释器、C1/C2 分层编译与热点探测机制，并能解释逃逸分析、内联与去优化对性能的实际影响。",
+              "note": "backend/java/jvm/interpreter-jit/"
+            },
+            {
+              "id": "classloader-isolation-spi",
+              "name": "类加载器隔离与 SPI",
+              "senior_bar": "能设计和排查多版本依赖共存的类加载隔离方案，并说清线程上下文类加载器在 SPI 中的角色。",
+              "note": "backend/java/jvm/classloader-isolation-spi/"
+            }
+          ]
+        },
+        {
+          "id": "garbage-collection",
+          "name": "垃圾收集",
+          "nodes": [
+            {
+              "id": "gc-reachability-references",
+              "name": "GC 判定：可达性分析、GC Roots、引用类型",
+              "senior_bar": "能准确列出 GC Roots 并说明四种引用类型的回收时机，能用引用链分析对象为何无法被回收。",
+              "note": "backend/java/jvm/gc-reachability-references/"
+            },
+            {
+              "id": "gc-algorithms-generations",
+              "name": "GC 算法与分代模型",
+              "senior_bar": "能讲清标记-清除、标记-复制、标记-整理与分代假说，并能解释对象晋升、TLAB 与分配担保对停顿的影响。",
+              "note": "backend/java/jvm/gc-algorithms-generations/"
+            },
+            {
+              "id": "cms-g1",
+              "name": "垃圾收集器：CMS 与 G1",
+              "senior_bar": "能对比 CMS 与 G1 的内存布局、停顿目标和失败退化场景，并能根据业务延迟与吞吐目标选择收集器。",
+              "note": "backend/java/jvm/cms-g1/"
+            },
+            {
+              "id": "zgc-shenandoah",
+              "name": "ZGC / Shenandoah 与低延迟收集器",
+              "senior_bar": "能说清并发标记与并发整理如何压缩停顿，并判断大堆低延迟场景是否值得切换以及需要关注的兼容性约束。",
+              "note": "backend/java/jvm/zgc-shenandoah/"
+            }
+          ]
+        },
+        {
+          "id": "tuning-troubleshooting",
+          "name": "调优与排障",
+          "nodes": [
+            {
+              "id": "oom-types-troubleshooting",
+              "name": "OOM 类型与排查",
+              "senior_bar": "能针对堆溢出、Metaspace、直接内存、GC overhead 与线程栈溢出给出不同的复现与排查路径，并用 MAT 定位根因。",
+              "note": "backend/java/jvm/oom-types-troubleshooting/"
+            },
+            {
+              "id": "jvm-fault-troubleshooting",
+              "name": "线上故障排查：CPU 100% / 死锁 / 内存高",
+              "senior_bar": "能按现象、范围、线程、对象的顺序形成排查闭环，并说明如何先止血再根因治理。",
+              "note": "backend/java/jvm/jvm-fault-troubleshooting/"
+            },
+            {
+              "id": "jvm-params-tuning",
+              "name": "JVM 参数与调优原则",
+              "senior_bar": "能给出容器环境下的堆、元空间、GC 与 OOM 相关参数基线，并强调以监控数据驱动调优而非照搬参数模板。",
+              "note": "backend/java/jvm/jvm-params-tuning/"
+            },
+            {
+              "id": "gc-log-jfr",
+              "name": "GC 日志解读与 JFR 诊断",
+              "senior_bar": "能读懂 GC 日志中的停顿与频率指标，并用 jstat、JFR 定位 GC 瓶颈与分配热点。",
+              "note": "backend/java/jvm/gc-log-jfr/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "name": "Spring",
+      "summary": "IoC、AOP、事务、Spring Boot 与安全体系。",
+      "topics": [
+        {
+          "id": "ioc",
+          "name": "IoC 与容器",
+          "nodes": [
+            {
+              "id": "ioc-bean-lifecycle",
+              "name": "IoC 容器与 Bean 生命周期",
+              "senior_bar": "能串起实例化、属性填充、初始化前后置处理与销毁的完整链路，并能定位 Bean 创建失败或初始化顺序问题。",
+              "note": "backend/java/spring/ioc-bean-lifecycle/"
+            },
+            {
+              "id": "circular-dependency",
+              "name": "循环依赖与三级缓存",
+              "senior_bar": "能讲清三级缓存如何解决字段注入循环依赖，并说明构造器注入、@Async 代理等为何仍然无法解决。",
+              "note": "backend/java/spring/circular-dependency/"
+            },
+            {
+              "id": "spring-extensions-design-patterns",
+              "name": "Spring 扩展点与设计模式",
+              "senior_bar": "能说出 BeanPostProcessor、BeanFactoryPostProcessor、ApplicationListener 等扩展点的时机，并识别 Spring 中常用的设计模式。",
+              "note": "backend/java/spring/spring-extensions-design-patterns/"
+            }
+          ]
+        },
+        {
+          "id": "aop-tx",
+          "name": "AOP 与事务",
+          "nodes": [
+            {
+              "id": "aop-proxy",
+              "name": "AOP 原理与代理",
+              "senior_bar": "能讲清 JDK 动态代理与 CGLIB 的差异和选择条件，并能解释切点表达式与代理链的执行顺序。",
+              "note": "backend/java/spring/aop-proxy/"
+            },
+            {
+              "id": "spring-tx-failure",
+              "name": "Spring 事务与失效场景",
+              "senior_bar": "能列举自调用、非 public、异常被吞、传播行为与多数据源等事务失效原因，并给出可验证的修复方式。",
+              "note": "backend/java/spring/spring-tx-failure/"
+            },
+            {
+              "id": "aop-self-invocation",
+              "name": "AOP 失效场景与自调用",
+              "senior_bar": "能从代理对象与目标对象的关系解释自调用、私有方法和 final 方法为什么绕过增强，并给出拆类或编程式替代方案。",
+              "note": "backend/java/spring/aop-self-invocation/"
+            }
+          ]
+        },
+        {
+          "id": "spring-boot",
+          "name": "Spring Boot",
+          "nodes": [
+            {
+              "id": "auto-configuration-startup",
+              "name": "Spring Boot 自动装配与启动流程",
+              "senior_bar": "能讲清 @SpringBootApplication 的组成、条件装配与 starters 约定，并能排查自动配置不生效或冲突的问题。",
+              "note": "backend/java/spring/auto-configuration-startup/"
+            },
+            {
+              "id": "mvc-request-flow",
+              "name": "Spring MVC 请求流程与拦截器 / 全局异常",
+              "senior_bar": "能串起 DispatcherServlet 到返回值处理的完整链路，并能在拦截器、参数解析与全局异常处理间做正确的职责划分。",
+              "note": "backend/java/spring/mvc-request-flow/"
+            }
+          ]
+        },
+        {
+          "id": "ecosystem-security",
+          "name": "生态与安全",
+          "nodes": [
+            {
+              "id": "spring-security",
+              "name": "Spring Security 认证授权体系",
+              "senior_bar": "能讲清过滤器链、认证管理器与授权决策流程，并能设计会话、JWT 与 OAuth2 场景下的安全方案。",
+              "note": "backend/java/spring/spring-security/"
+            },
+            {
+              "id": "spring-webflux",
+              "name": "Spring WebFlux 与响应式选型",
+              "senior_bar": "能解释 Reactor 背压模型与阻塞调用的坑，并能判断业务是否真的适合从 MVC 切换到 WebFlux。",
+              "note": "backend/java/spring/spring-webflux/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "summary": "索引优化、事务与锁、InnoDB 机制与高可用。",
+      "topics": [
+        {
+          "id": "index-query",
+          "name": "索引与查询优化",
+          "nodes": [
+            {
+              "id": "bplus-tree-index",
+              "name": "索引底层：B+ 树、聚簇索引、回表",
+              "senior_bar": "能解释 B+ 树为何适合磁盘页与范围查询，并说清聚簇索引、二级索引与回表如何影响查询成本。",
+              "note": "backend/java/mysql/bplus-tree-index/"
+            },
+            {
+              "id": "composite-covering-index-failure",
+              "name": "联合索引、覆盖索引、索引失效",
+              "senior_bar": "能按最左前缀与选择性设计联合索引，并准确判断隐式转换、函数运算等索引失效场景。",
+              "note": "backend/java/mysql/composite-covering-index-failure/"
+            },
+            {
+              "id": "explain-slow-sql",
+              "name": "explain 与慢 SQL 优化",
+              "senior_bar": "能读懂执行计划中的类型、键长、扫描行数与额外信息，并按数据访问路径给出可验证的优化方案。",
+              "note": "backend/java/mysql/explain-slow-sql/"
+            }
+          ]
+        },
+        {
+          "id": "transactions-locks",
+          "name": "事务与锁",
+          "nodes": [
+            {
+              "id": "isolation-mvcc",
+              "name": "事务隔离级别、MVCC、幻读",
+              "senior_bar": "能结合 Read View 与 undo 版本链解释各级别下的可见性，并说清快照读与当前读如何共同处理幻读。",
+              "note": "backend/java/mysql/isolation-mvcc/"
+            },
+            {
+              "id": "innodb-locks-deadlock",
+              "name": "InnoDB 锁与死锁排查",
+              "senior_bar": "能区分记录锁、间隙锁、临键锁与意向锁，并能通过锁等待日志和死锁日志定位并发写入冲突。",
+              "note": "backend/java/mysql/innodb-locks-deadlock/"
+            },
+            {
+              "id": "redo-undo-binlog-2pc",
+              "name": "redo / undo / binlog 与两阶段提交",
+              "senior_bar": "能讲清三种日志的分工与两阶段提交保证主从一致性的原理，并解释崩溃恢复与刷盘策略的取舍。",
+              "note": "backend/java/mysql/redo-undo-binlog-2pc/"
+            }
+          ]
+        },
+        {
+          "id": "architecture-ops",
+          "name": "架构与运维",
+          "nodes": [
+            {
+              "id": "replication-read-write",
+              "name": "主从复制、读写分离、主从延迟",
+              "senior_bar": "能分析主从延迟的成因与影响，并说明半同步复制、并行复制以及读写分离下的一致性应对策略。",
+              "note": "backend/java/mysql/replication-read-write/"
+            },
+            {
+              "id": "sharding-distributed-id",
+              "name": "分库分表与分布式 ID",
+              "senior_bar": "能根据数据量与访问模式选择分片键与路由方案，并说清跨库查询、扩容与分布式 ID 生成的取舍。",
+              "note": "backend/java/mysql/sharding-distributed-id/"
+            },
+            {
+              "id": "large-table-ddl",
+              "name": "大表 DDL（online DDL）",
+              "senior_bar": "能说明 online DDL 的算法与锁级别，并给出千万级大表变更的低风险操作与回滚预案。",
+              "note": "backend/java/mysql/large-table-ddl/"
+            },
+            {
+              "id": "innodb-memory-write",
+              "name": "InnoDB 内存与写入机制（Buffer Pool / Change Buffer）",
+              "senior_bar": "能讲清 Buffer Pool 的 LRU 管理、脏页刷新与 Change Buffer 的适用条件，并能解释写入抖动与内存参数的关系。",
+              "note": "backend/java/mysql/innodb-memory-write/"
+            },
+            {
+              "id": "storage-engine-comparison",
+              "name": "存储引擎对比：InnoDB / MyISAM / Memory",
+              "senior_bar": "能从事务、锁粒度、索引结构、崩溃恢复与并发写入对比常见存储引擎，并说明为何生产默认 InnoDB 以及 MyISAM、Memory 的适用边界。",
+              "note": "backend/java/mysql/storage-engine-comparison/"
+            },
+            {
+              "id": "mysql-high-availability",
+              "name": "MySQL 高可用架构：MHA / MGR",
+              "senior_bar": "能比较 MHA、MGR 与云托管高可用的故障切换机制与数据一致性边界，并说明主从切换后的应用层配合。",
+              "note": "backend/java/mysql/mysql-high-availability/"
+            },
+            {
+              "id": "connection-pool-storm",
+              "name": "数据库连接池与连接风暴",
+              "senior_bar": "能按数据库连接上限与业务并发配置连接池，并分析慢查询、连接泄漏与重启引发的连接风暴。",
+              "note": "backend/java/mysql/connection-pool-storm/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "summary": "数据结构、持久化、缓存高可用与分布式锁。",
+      "topics": [
+        {
+          "id": "data-persistence",
+          "name": "数据结构与持久化",
+          "nodes": [
+            {
+              "id": "data-structures-encoding",
+              "name": "数据结构与底层编码",
+              "senior_bar": "能把常用类型映射到 SDS、ziplist/listpack、quicklist、跳表等底层结构，并说明编码转换条件与内存影响。",
+              "note": "backend/java/redis/data-structures-encoding/"
+            },
+            {
+              "id": "persistence-rdb-aof",
+              "name": "持久化：RDB 与 AOF",
+              "senior_bar": "能比较 RDB 与 AOF、混合持久化的性能与数据丢失窗口，并给出生产环境的持久化与恢复策略。",
+              "note": "backend/java/redis/persistence-rdb-aof/"
+            },
+            {
+              "id": "redis-fast-single-thread",
+              "name": "为什么 Redis 快、单线程、Pipeline、Lua、事务",
+              "senior_bar": "能解释单线程事件循环与 IO 多路复用的优势，并说清 Pipeline、Lua 与事务在原子性和性能上的边界。",
+              "note": "backend/java/redis/redis-fast-single-thread/"
+            }
+          ]
+        },
+        {
+          "id": "cache-ha",
+          "name": "缓存与高可用",
+          "nodes": [
+            {
+              "id": "cache-penetration-breakdown-avalanche",
+              "name": "缓存穿透 / 击穿 / 雪崩 + 缓存一致性",
+              "senior_bar": "能针对三类缓存故障给出布隆过滤器、互斥重建、随机过期等方案，并说明数据库与缓存一致性方案的取舍。",
+              "note": "backend/java/redis/cache-penetration-breakdown-avalanche/"
+            },
+            {
+              "id": "distributed-lock",
+              "name": "分布式锁",
+              "senior_bar": "能说清 Redis 分布式锁的过期、续期、误删与主从切换丢失风险，并能比较 Redisson、ZooKeeper 等方案。",
+              "note": "backend/java/redis/distributed-lock/"
+            },
+            {
+              "id": "expiration-eviction-bigkey-hotkey",
+              "name": "过期删除、内存淘汰、大 key / 热 key",
+              "senior_bar": "能解释惰性删除与定期删除机制，并能制定大 key 拆分、热 key 本地化与内存上限策略。",
+              "note": "backend/java/redis/expiration-eviction-bigkey-hotkey/"
+            },
+            {
+              "id": "primary-replica-sentinel-cluster",
+              "name": "主从、哨兵、Cluster",
+              "senior_bar": "能讲清复制、哨兵故障转移与 Cluster 分片槽的机制，并能分析脑裂、故障切换与数据丢失风险。",
+              "note": "backend/java/redis/primary-replica-sentinel-cluster/"
+            },
+            {
+              "id": "local-multilevel-cache",
+              "name": "本地缓存与多级缓存",
+              "senior_bar": "能设计本地缓存与 Redis、数据库的多级缓存架构，并处理一致性、容量与失效风暴问题。",
+              "note": "backend/java/redis/local-multilevel-cache/"
+            }
+          ]
+        },
+        {
+          "id": "advanced-ops",
+          "name": "进阶与运维",
+          "nodes": [
+            {
+              "id": "redis-multithread-io",
+              "name": "Redis 6/7 多线程 IO 模型",
+              "senior_bar": "能说明多线程如何只负责网络读写而命令执行仍单线程，并能判断什么瓶颈下开启 IO 多线程才有收益。",
+              "note": "backend/java/redis/redis-multithread-io/"
+            },
+            {
+              "id": "redis-memory-optimization",
+              "name": "Redis 内存优化与容量规划",
+              "senior_bar": "能通过对象编码、过期策略、内存碎片与容量估算制定优化方案，并正确设置 maxmemory 与淘汰策略。",
+              "note": "backend/java/redis/redis-memory-optimization/"
+            },
+            {
+              "id": "redis-failover-drill",
+              "name": "Redis 高可用故障演练与脑裂",
+              "senior_bar": "能推演主从切换、网络分区与脑裂场景下的数据行为，并设计 min-slaves、超时与人工确认等防护措施。",
+              "note": "backend/java/redis/redis-failover-drill/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "distributed-mq",
+      "name": "分布式与消息队列",
+      "summary": "分布式事务、服务治理、消息队列与可观测性。",
+      "topics": [
+        {
+          "id": "fundamentals",
+          "name": "分布式基础",
+          "nodes": [
+            {
+              "id": "cap-base-consistency",
+              "name": "CAP / BASE / 一致性协议",
+              "senior_bar": "能结合业务场景解释一致性取舍与 BASE 理论，并能区分强一致、最终一致与不同一致性模型的适用边界。",
+              "note": "backend/java/distributed-mq/cap-base-consistency/"
+            },
+            {
+              "id": "distributed-transactions",
+              "name": "分布式事务",
+              "senior_bar": "能讲清 2PC/3PC、TCC、Saga、本地消息表与 Seata 的流程和故障点，并能按业务给出补偿与对账方案。",
+              "note": "backend/java/distributed-mq/distributed-transactions/"
+            },
+            {
+              "id": "idempotency-design",
+              "name": "幂等设计",
+              "senior_bar": "能基于唯一键、状态机、令牌与去重表设计接口幂等，并说明并发重试与消息重复下的落地细节。",
+              "note": "backend/java/distributed-mq/idempotency-design/"
+            },
+            {
+              "id": "rate-limit-circuit-breaker-degrade",
+              "name": "限流 / 熔断 / 降级",
+              "senior_bar": "能选择计数器、滑动窗口、令牌桶与漏桶算法，并说明熔断状态机、降级预案与监控联动。",
+              "note": "backend/java/distributed-mq/rate-limit-circuit-breaker-degrade/"
+            },
+            {
+              "id": "rpc-dubbo-registry-loadbalance",
+              "name": "RPC / Dubbo / 注册中心 / 负载均衡",
+              "senior_bar": "能讲清 RPC 调用链路与序列化、注册中心、负载均衡策略，并能定位超时、重试放大与版本兼容问题。",
+              "note": "backend/java/distributed-mq/rpc-dubbo-registry-loadbalance/"
+            },
+            {
+              "id": "raft-zab-consensus",
+              "name": "Raft / ZAB 共识算法",
+              "senior_bar": "能讲清选主、日志复制与多数派提交的核心流程，并能解释它们与 Paxos、ZooKeeper 使用场景的关系。",
+              "note": "backend/java/distributed-mq/raft-zab-consensus/"
+            }
+          ]
+        },
+        {
+          "id": "mq",
+          "name": "消息队列",
+          "nodes": [
+            {
+              "id": "mq-kafka-rocketmq",
+              "name": "消息队列：Kafka / RocketMQ 原理与选型",
+              "senior_bar": "能比较两者的存储模型、消费组与事务、延迟能力，并按吞吐、顺序与延迟需求选型。",
+              "note": "backend/java/distributed-mq/mq-kafka-rocketmq/"
+            },
+            {
+              "id": "mq-reliability",
+              "name": "MQ 可靠性：丢消息、重复、顺序、积压",
+              "senior_bar": "能覆盖生产、存储、消费各环节的可靠性保障，并给出重复消费、顺序消息与消费积压的处理方案。",
+              "note": "backend/java/distributed-mq/mq-reliability/"
+            }
+          ]
+        },
+        {
+          "id": "governance-observability",
+          "name": "治理与可观测",
+          "nodes": [
+            {
+              "id": "gateway-config-center-tracing",
+              "name": "网关、配置中心、链路追踪",
+              "senior_bar": "能设计网关路由鉴权、配置动态刷新与灰度、链路追踪串联方案，并能定位跨服务调用中的配置不一致或链路断点。",
+              "note": "backend/java/distributed-mq/gateway-config-center-tracing/"
+            },
+            {
+              "id": "service-governance",
+              "name": "服务治理：超时、重试、隔离、灰度与全链路压测",
+              "senior_bar": "能为服务设定超时与重试预算，使用线程池隔离、灰度发布和全链路压测控制故障扩散。",
+              "note": "backend/java/distributed-mq/service-governance/"
+            },
+            {
+              "id": "observability-metrics-logs-traces",
+              "name": "可观测性体系：Metrics / Logging / Tracing 与告警",
+              "senior_bar": "能设计 Metrics / Logging / Tracing 的采集、关联与告警分级，并能从一次线上故障反推监控盲区、补齐看板与告警。",
+              "note": "backend/java/distributed-mq/observability-metrics-logs-traces/"
+            },
+            {
+              "id": "cloud-native-java-k8s",
+              "name": "云原生部署：容器与 K8s 下的 Java 应用",
+              "senior_bar": "能配置容器感知的 JVM 参数、健康探针、优雅下线与资源限制，避免容器内 OOM 与发布抖动。",
+              "note": "backend/java/distributed-mq/cloud-native-java-k8s/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-design",
+      "name": "系统设计与场景",
+      "summary": "系统设计方法、典型场景与工程实践。",
+      "topics": [
+        {
+          "id": "methodology",
+          "name": "设计方法与三高",
+          "nodes": [
+            {
+              "id": "system-design-framework",
+              "name": "系统设计题答题框架（含估算）",
+              "senior_bar": "能按需求澄清、容量估算、架构分层、关键取舍与风险演进的顺序组织答案，并快速给出数量级正确的估算。",
+              "note": "backend/java/system-design/system-design-framework/"
+            },
+            {
+              "id": "three-highs",
+              "name": "三高手段总览（高并发 / 高可用 / 高性能）",
+              "senior_bar": "能从接入层到数据层系统梳理高并发、高可用与高性能手段，并说明每层手段的代价与适用前提。",
+              "note": "backend/java/system-design/three-highs/"
+            },
+            {
+              "id": "architecture-ddd-patterns",
+              "name": "架构模式与领域驱动设计（DDD）",
+              "senior_bar": "能比较分层、微服务、事件驱动等架构模式的适用边界与代价，并用 DDD 的限界上下文与聚合划分业务边界。",
+              "note": "backend/java/system-design/architecture-ddd-patterns/"
+            },
+            {
+              "id": "high-availability-multi-active",
+              "name": "高可用架构：多活、容灾与混沌工程",
+              "senior_bar": "能设计同城与异地容灾、多活流量调度和故障演练方案，并量化 RTO、RPO 与演练目标。",
+              "note": "backend/java/system-design/high-availability-multi-active/"
+            },
+            {
+              "id": "security-design",
+              "name": "安全设计：认证授权与常见攻击防护",
+              "senior_bar": "能在系统设计中覆盖认证授权、越权、注入、敏感数据脱敏与限流防刷，并给出可落地的防护层次。",
+              "note": "backend/java/system-design/security-design/"
+            },
+            {
+              "id": "performance-methodology",
+              "name": "性能优化方法论：压测、容量评估与全链路优化",
+              "senior_bar": "能从指标基线出发定位瓶颈层级，设计压测模型与容量评估，并验证优化前后的量化收益。",
+              "note": "backend/java/system-design/performance-methodology/"
+            }
+          ]
+        },
+        {
+          "id": "scenarios",
+          "name": "典型场景",
+          "nodes": [
+            {
+              "id": "seckill-design",
+              "name": "秒杀系统设计",
+              "senior_bar": "能给出削峰、库存预热、Redis 原子扣减、异步下单与幂等兜底的全链路方案，并回答超卖与 Redis 故障的处理。",
+              "note": "backend/java/system-design/seckill-design/"
+            },
+            {
+              "id": "order-timeout-cancel",
+              "name": "订单超时取消（延迟任务）",
+              "senior_bar": "能比较延迟消息、Redis ZSet、时间轮与扫表方案，并用状态机幂等保证关单与支付的并发正确性。",
+              "note": "backend/java/system-design/order-timeout-cancel/"
+            }
+          ]
+        },
+        {
+          "id": "troubleshooting-engineering",
+          "name": "排障与工程",
+          "nodes": [
+            {
+              "id": "online-fault-troubleshooting",
+              "name": "线上故障排查（CPU / 内存 / 接口慢）",
+              "senior_bar": "能按现象范围定位到线程、对象、慢 SQL 或下游依赖，并形成先止血后根治的复盘闭环。",
+              "note": "backend/java/system-design/online-fault-troubleshooting/"
+            },
+            {
+              "id": "engineering-effectiveness",
+              "name": "工程实践与研发效能（测试、CI/CD、代码评审）",
+              "senior_bar": "能落地分层测试、流水线门禁、代码评审与发布回滚机制，并说明它们如何降低线上变更风险。",
+              "note": "backend/java/system-design/engineering-effectiveness/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-io",
+      "name": "网络与 IO",
+      "summary": "TCP/IP、IO 模型、Netty 与应用层协议。",
+      "topics": [
+        {
+          "id": "tcp-ip",
+          "name": "TCP/IP 基础",
+          "nodes": [
+            {
+              "id": "tcp-handshake-teardown",
+              "name": "TCP 三次握手 / 四次挥手",
+              "senior_bar": "能讲清握手挥手的状态迁移与 TIME_WAIT、CLOSE_WAIT 的成因，并能分析连接泄露与端口耗尽问题。",
+              "note": "backend/java/network-io/tcp-handshake-teardown/"
+            },
+            {
+              "id": "tcp-reliability-flow-congestion",
+              "name": "TCP 可靠传输、粘包、流量 / 拥塞控制",
+              "senior_bar": "能解释序号确认、重传、滑动窗口与拥塞控制的机制，并说明应用层粘包拆包的处理方式。",
+              "note": "backend/java/network-io/tcp-reliability-flow-congestion/"
+            }
+          ]
+        },
+        {
+          "id": "io-frameworks",
+          "name": "IO 模型与框架",
+          "nodes": [
+            {
+              "id": "io-models-epoll",
+              "name": "IO 模型与 select / poll / epoll",
+              "senior_bar": "能比较阻塞、非阻塞、多路复用、信号驱动与异步 IO，并讲清 epoll 红黑树与就绪链表水平/边缘触发差异。",
+              "note": "backend/java/network-io/io-models-epoll/"
+            },
+            {
+              "id": "zero-copy-netty-threads",
+              "name": "零拷贝与 Netty 线程模型",
+              "senior_bar": "能区分 mmap、sendfile 等零拷贝路径，并能解释 Netty 的 Reactor 线程模型与 EventLoop 职责。",
+              "note": "backend/java/network-io/zero-copy-netty-threads/"
+            },
+            {
+              "id": "netty-practice-backpressure",
+              "name": "Netty 实战：编解码、粘包拆包、内存池与背压",
+              "senior_bar": "能设计自定义协议的编解码器与拆包方案，并处理 ByteBuf 引用计数、内存池与写缓冲背压。",
+              "note": "backend/java/network-io/netty-practice-backpressure/"
+            }
+          ]
+        },
+        {
+          "id": "application-protocols",
+          "name": "应用层协议",
+          "nodes": [
+            {
+              "id": "http-https-sse-websocket",
+              "name": "HTTP / HTTPS / SSE / WebSocket",
+              "senior_bar": "能比较一次请求、长连接推送与双向通信协议的适用场景，并说明 HTTP 缓存、连接复用与状态码语义。",
+              "note": "backend/java/network-io/http-https-sse-websocket/"
+            },
+            {
+              "id": "tls-handshake-https-optimization",
+              "name": "TLS 握手、证书链与 HTTPS 优化",
+              "senior_bar": "能讲清 TLS 握手、证书校验与会话复用，并能从证书链、协商耗时和 OCSP 等角度优化 HTTPS 接入。",
+              "note": "backend/java/network-io/tls-handshake-https-optimization/"
+            },
+            {
+              "id": "http2-grpc-rpc-selection",
+              "name": "HTTP/2、gRPC 与 RPC 协议选型",
+              "senior_bar": "能比较 HTTP/1.1、HTTP/2 多路复用与 gRPC 的序列化、流式能力的取舍，并按内部与外部调用场景选型。",
+              "note": "backend/java/network-io/http2-grpc-rpc-selection/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
