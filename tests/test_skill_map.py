@@ -327,6 +327,84 @@ class TypographyAndLayoutTests(unittest.TestCase):
             self.assertIn(token, adr)
 
 
+class CoreContainerGuideAndDiagramTests(unittest.TestCase):
+    """核心容器四篇笔记的导学与知识图（见 docs/superpowers/specs/2026-12-28-note-guide-and-knowledge-diagram-spec.md）。"""
+
+    NOTES = (
+        "arraylist-resize",
+        "hashmap-principles",
+        "hashmap-thread-safety",
+        "linkedhashmap-lru-treemap",
+    )
+    NOTE_DIR = ROOT / "content" / "backend" / "java" / "java-collections"
+
+    def test_notes_have_four_part_guide_between_summary_and_core_points(self):
+        for node_id in self.NOTES:
+            text = (self.NOTE_DIR / f"{node_id}.md").read_text(encoding="utf-8")
+            with self.subTest(node=node_id):
+                self.assertIn("## 导学", text)
+                summary_at = text.index("**一句话**")
+                guide_at = text.index("## 导学")
+                core_at = text.index("## 核心要点")
+                self.assertLess(summary_at, guide_at)
+                self.assertLess(guide_at, core_at)
+                for token in (
+                    "**它从哪来**",
+                    "**先建立一个心智模型**",
+                    "类比的边界",
+                    "**阅读路线**",
+                    "**读完自测**",
+                    '??? question "',
+                ):
+                    self.assertIn(token, text, node_id)
+                for heading in ("## 核心要点", "## 进阶视角", "## 常见追问"):
+                    self.assertIn(heading, text, node_id)
+
+    def test_every_guide_embeds_its_knowledge_diagram(self):
+        for node_id in self.NOTES:
+            text = (self.NOTE_DIR / f"{node_id}.md").read_text(encoding="utf-8")
+            svg_rel = f"assets/{node_id}-map.svg"
+            ex_rel = f"assets/{node_id}-map.excalidraw"
+            with self.subTest(node=node_id):
+                self.assertIn(f"]({svg_rel}){{ loading=lazy width=1280 height=800 }}", text)
+                self.assertIn(f"]({svg_rel}){{ target=\"_blank\" rel=\"noopener\" }}", text)
+                self.assertIn(f"]({ex_rel})", text)
+                self.assertIn("读图：", text)
+                self.assertIn("图 `1280×800`", text)
+
+    def test_diagram_assets_follow_canvas_font_and_source_rules(self):
+        import json
+        import re
+
+        assets = self.NOTE_DIR / "assets"
+        for node_id in self.NOTES:
+            svg = (assets / f"{node_id}-map.svg").read_text(encoding="utf-8")
+            with self.subTest(node=node_id):
+                self.assertIn('width="1280" height="800" viewBox="0 0 1280 800"', svg)
+                self.assertIn('role="img"', svg)
+                self.assertIn("<title", svg)
+                self.assertIn("<desc", svg)
+                self.assertIn("#f8f2e4", svg)
+                self.assertIn("JetBrains Mono", svg)
+                self.assertIn("Noto Sans SC", svg)
+                sizes = [float(x) for x in re.findall(r'font-size="([0-9.]+)"', svg)]
+                self.assertTrue(sizes)
+                self.assertGreaterEqual(min(sizes), 18)
+                ex = json.loads(
+                    (assets / f"{node_id}-map.excalidraw").read_text(encoding="utf-8")
+                )
+                self.assertEqual(ex["type"], "excalidraw")
+                self.assertGreaterEqual(len(ex["elements"]), 50)
+
+    def test_guide_and_diagram_spec_is_recorded(self):
+        spec = (
+            ROOT / "docs" / "superpowers" / "specs"
+            / "2026-12-28-note-guide-and-knowledge-diagram-spec.md"
+        ).read_text(encoding="utf-8")
+        for token in ("## 导学", "1280×800", "18px", "excalidraw", "四段", "读图", "核心容器"):
+            self.assertIn(token, spec)
+
+
 class OnPageMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.config = {"config_file_path": str(ROOT / "mkdocs.yml")}

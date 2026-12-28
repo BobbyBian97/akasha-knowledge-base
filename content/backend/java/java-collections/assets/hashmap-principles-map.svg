@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">HashMap 原理（JDK8）知识图</title>
+<desc id="diagram-desc">三块主线：① key 经 hashCode、扰动 h ^ (h &gt;&gt;&gt; 16) 与 (n - 1) &amp; hash 定位桶下标；② 桶数组的冲突桶尾插链表，链长 ≥ 8 且容量 ≥ 64 转红黑树，节点 ≤ 6 退化回链表；③ size 超过容量 × 0.75 时扩容为 2 倍，按 hash &amp; oldCap 拆成 lo 留原位与 hi 后移 oldCap，全程不用重算 hash。底部是 put 主线与三条易错对照。</desc>
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f8f2e4" stroke="none" stroke-width="0"/>
+<rect x="24" y="24" width="1232" height="752" rx="18" fill="none" stroke="#d9cdb4" stroke-width="1.2"/>
+<text x="56" y="66" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="38" font-weight="700" fill="#1e2732">HashMap 原理（JDK8）· 知识图</text>
+<text x="56" y="100" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="400" fill="#4b5563">数组 + 链表 + 红黑树 · 关键数字：16 / 0.75 / 8 / 6 / 64 / 2 倍</text>
+<rect x="1028" y="40" width="196" height="38" rx="19" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.3"/>
+<text x="1126" y="65" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a77b2d" text-anchor="middle">JDK 8 · put / get</text>
+<line x1="56" y1="114" x2="1224" y2="114" stroke="#d9cdb4" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="48" y="128" width="360" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="64" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="78" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">① 定位桶：key → 桶下标</text>
+<rect x="72" y="186" width="312" height="58" rx="10" fill="#fffdf7" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="88" y="211" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="20" font-weight="400" fill="#1e2732">key.hashCode()</text>
+<text x="88" y="235" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">先拿到 key 的 int 哈希值</text>
+<line x1="228" y1="244" x2="228" y2="272" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 228.0,272.0 L 223.5,262.0 L 232.5,262.0 Z" fill="#2f527f"/>
+<rect x="72" y="272" width="312" height="62" rx="10" fill="#fffdf7" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="88" y="297" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="20" font-weight="400" fill="#1e2732">h ^ (h &gt;&gt;&gt; 16)</text>
+<text x="88" y="321" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d">扰动：高 16 位掺进低位</text>
+<line x1="228" y1="334" x2="228" y2="360" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 228.0,360.0 L 223.5,350.0 L 232.5,350.0 Z" fill="#2f527f"/>
+<rect x="72" y="360" width="312" height="62" rx="10" fill="#fffdf7" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="88" y="385" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="20" font-weight="400" fill="#1e2732">(n - 1) &amp; hash</text>
+<text x="88" y="409" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">n 为 2 的幂 ⇒ 等价 hash % n</text>
+<line x1="228" y1="422" x2="228" y2="446" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 228.0,446.0 L 223.5,436.0 L 232.5,436.0 Z" fill="#2f527f"/>
+<rect x="72" y="446" width="312" height="48" rx="24" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.4"/>
+<text x="228" y="477" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#a77b2d" text-anchor="middle">桶下标 0 ~ n-1</text>
+<text x="72" y="524" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#6b3f5e">类比：快递柜只认手机号的后几位</text>
+<rect x="428" y="128" width="470" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="444" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="458" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">② 桶里装什么：链表 → 红黑树</text>
+<text x="456" y="194" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">桶数组 table[n] · 示例画 8 格</text>
+<rect x="456" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="479.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">0</text>
+<rect x="508" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="531.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">1</text>
+<rect x="560" y="200" width="46" height="40" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="583.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#2f527f" text-anchor="middle">2</text>
+<rect x="612" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="635.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">3</text>
+<rect x="664" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="687.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">4</text>
+<rect x="716" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="739.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">5</text>
+<rect x="768" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="791.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">6</text>
+<rect x="820" y="200" width="46" height="40" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="843.0" y="228" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">7</text>
+<line x1="583" y1="240" x2="583" y2="277" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 583.0,277.0 L 578.5,267.0 L 587.5,267.0 Z" fill="#2f527f"/>
+<rect x="537" y="278" width="92" height="38" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="583" y="303" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">Node A</text>
+<line x1="629" y1="297" x2="653" y2="297" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 653.0,297.0 L 643.0,301.5 L 643.0,292.5 Z" fill="#2f527f"/>
+<rect x="655" y="278" width="92" height="38" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="701" y="303" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">Node B</text>
+<line x1="747" y1="297" x2="771" y2="297" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 771.0,297.0 L 761.0,301.5 L 761.0,292.5 Z" fill="#2f527f"/>
+<rect x="773" y="278" width="92" height="38" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="819" y="303" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">Node C</text>
+<text x="456" y="346" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">冲突 → 尾插链表（Node 带 next 指针）</text>
+<text x="456" y="372" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">同 key → 覆盖 value</text>
+<text x="456" y="412" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#a77b2d">链长 ≥ 8 且容量 ≥ 64</text>
+<text x="456" y="440" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">→ 转红黑树，查询变 O(log n)</text>
+<text x="456" y="468" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">节点 ≤ 6 → 退化回链表</text>
+<text x="456" y="500" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">容量 &lt; 64 时先扩容，不树化</text>
+<rect x="740" y="378" width="134" height="156" rx="14" fill="#e7f2f1" stroke="#2c6e6a" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="807" y="403" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#2c6e6a" text-anchor="middle">桶内：红黑树</text>
+<circle cx="807" cy="438" r="20" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="807" y="445" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#2c6e6a" text-anchor="middle">根</text>
+<circle cx="772" cy="489" r="17" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.4"/>
+<text x="772" y="496" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2c6e6a" text-anchor="middle">小</text>
+<circle cx="842" cy="489" r="17" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.4"/>
+<text x="842" y="496" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2c6e6a" text-anchor="middle">大</text>
+<line x1="797" y1="453" x2="781" y2="476" stroke="#2c6e6a" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="817" y1="453" x2="833" y2="476" stroke="#2c6e6a" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="918" y="128" width="314" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="934" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="948" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">③ 何时扩容：拆链</text>
+<rect x="942" y="188" width="266" height="62" rx="10" fill="#fffdf7" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="958" y="213" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="20" font-weight="400" fill="#1e2732">size &gt; n × 0.75</text>
+<text x="958" y="238" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">阈值 = 容量 × 负载因子</text>
+<line x1="1075" y1="250" x2="1075" y2="273" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 1075.0,273.0 L 1070.5,263.0 L 1079.5,263.0 Z" fill="#2f527f"/>
+<text x="1088" y="269" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a77b2d">×2</text>
+<rect x="942" y="274" width="266" height="46" rx="10" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="958" y="304" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#2f527f">容量翻倍，新建数组</text>
+<text x="942" y="350" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#a77b2d">只看 hash &amp; oldCap：</text>
+<rect x="942" y="366" width="266" height="50" rx="10" fill="#eef4e9" stroke="#4f6b3a" stroke-width="1.3"/>
+<text x="958" y="397" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a">= 0 → lo 链：留在原桶</text>
+<rect x="942" y="428" width="266" height="50" rx="10" fill="#eef4e9" stroke="#4f6b3a" stroke-width="1.3"/>
+<text x="958" y="459" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a">≠ 0 → hi 链：后移 oldCap</text>
+<text x="958" y="512" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">看的是 hash 里新增的那一位</text>
+<text x="1075" y="536" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#4f6b3a" text-anchor="middle">全程不用重算 hash</text>
+<rect x="48" y="566" width="720" height="140" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="64" y="584" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="78" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#2f527f">put 主线</text>
+<text x="174" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">JDK8 putVal：先查同 key，再决定插入</text>
+<rect x="72" y="614" width="96" height="50" rx="25" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="120.0" y="645.48" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#1e2732" text-anchor="middle">算 hash</text>
+<line x1="170" y1="639.0" x2="184" y2="639.0" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 184.0,639.0 L 174.0,643.5 L 174.0,634.5 Z" fill="#2f527f"/>
+<rect x="186" y="614" width="96" height="50" rx="25" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="234.0" y="645.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732" text-anchor="middle">定位桶</text>
+<line x1="284" y1="639.0" x2="298" y2="639.0" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 298.0,639.0 L 288.0,643.5 L 288.0,634.5 Z" fill="#2f527f"/>
+<rect x="300" y="614" width="176" height="50" rx="25" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="388.0" y="645.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732" text-anchor="middle">空 / 命中 / 冲突</text>
+<line x1="478" y1="639.0" x2="492" y2="639.0" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 492.0,639.0 L 482.0,643.5 L 482.0,634.5 Z" fill="#2f527f"/>
+<rect x="494" y="614" width="84" height="50" rx="25" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="536.0" y="645.48" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#1e2732" text-anchor="middle">++size</text>
+<line x1="580" y1="639.0" x2="594" y2="639.0" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 594.0,639.0 L 584.0,643.5 L 584.0,634.5 Z" fill="#2f527f"/>
+<rect x="596" y="614" width="128" height="50" rx="25" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.3"/>
+<text x="660.0" y="645.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d" text-anchor="middle">超 0.75 扩容</text>
+<text x="72" y="694" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">同 key = hash 相等且 equals 为 true：命中就直接覆盖 value，不新增节点</text>
+<rect x="786" y="566" width="446" height="140" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="802" y="584" width="4" height="24" rx="2" fill="#a5342e" stroke="#a5342e" stroke-width="0"/>
+<text x="816" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#a5342e">易错对照</text>
+<text x="814" y="638" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="638" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">定位不是取模：用 (n - 1) &amp; hash</text>
+<text x="814" y="664" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="664" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">链到 8 还不够：容量 ≥ 64 才树化</text>
+<text x="814" y="690" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="690" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">扩容不是搬家：lo 原地，hi 后移</text>
+<line x1="56" y1="718" x2="1224" y2="718" stroke="#d9cdb4" stroke-width="1" stroke-linecap="round"/>
+<rect x="56" y="730" width="16" height="16" rx="3" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="80" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">主线步骤</text>
+<rect x="178" y="730" width="16" height="16" rx="3" fill="#a77b2d" stroke="#a77b2d" stroke-width="0"/>
+<text x="202" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">关键数字 / 位运算</text>
+<rect x="376" y="730" width="16" height="16" rx="3" fill="#6b3f5e" stroke="#6b3f5e" stroke-width="0"/>
+<text x="400" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">生活类比</text>
+<rect x="498" y="730" width="16" height="16" rx="3" fill="#4f6b3a" stroke="#4f6b3a" stroke-width="0"/>
+<text x="522" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">扩容拆分结论</text>
+<rect x="656" y="730" width="16" height="16" rx="3" fill="#a5342e" stroke="#a5342e" stroke-width="0"/>
+<text x="680" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">易错对照</text>
+<rect x="778" y="730" width="16" height="16" rx="3" fill="#2c6e6a" stroke="#2c6e6a" stroke-width="0"/>
+<text x="802" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">桶内结构</text>
+</svg>

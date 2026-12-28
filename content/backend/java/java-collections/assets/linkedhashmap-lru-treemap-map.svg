@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">LinkedHashMap、LRU 与 TreeMap · 知识图</title>
+<desc id="diagram-desc">三块主线：① LinkedHashMap = HashMap + 双向链表，Node 增加 before/after 指针，默认插入顺序，accessOrder=true 时每次 get/put 把节点移到队尾；② LRU：构造 new LinkedHashMap&lt;&gt;(cap, 0.75f, true)，重写 removeEldestEntry 返回 size() &gt; cap，超出即淘汰队头，get/put 均 O(1)；③ TreeMap 基于红黑树按 key 有序，增删查 O(log n)，支持 subMap / floorKey / ceilingKey 范围查询，key 需 Comparable 或传入 Comparator。底部是 LRU / LFU / W-TinyLFU 选型与三条易错对照。</desc>
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f8f2e4" stroke="none" stroke-width="0"/>
+<rect x="24" y="24" width="1232" height="752" rx="18" fill="none" stroke="#d9cdb4" stroke-width="1.2"/>
+<text x="56" y="66" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="38" font-weight="700" fill="#1e2732">LinkedHashMap、LRU 与 TreeMap · 知识图</text>
+<text x="56" y="100" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="400" fill="#4b5563">HashMap + 双向链表 = 现成 LRU · 红黑树 = 按 key 有序</text>
+<rect x="1045.0" y="40" width="179.0" height="38" rx="19" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.3"/>
+<text x="1134.5" y="65" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a77b2d" text-anchor="middle">O(1) / O(log n)</text>
+<line x1="56" y1="114" x2="1224" y2="114" stroke="#d9cdb4" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="48" y="128" width="360" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="64" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="78" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">① HashMap + 双向链表</text>
+<text x="72" y="196" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">每个 Node 多出 before / after 两根指针</text>
+<rect x="72" y="228" width="80" height="48" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="112" y="259" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">A</text>
+<rect x="172" y="228" width="80" height="48" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="212" y="259" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">B</text>
+<rect x="272" y="228" width="80" height="48" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="312" y="259" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">C</text>
+<line x1="152" y1="242" x2="170" y2="242" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 170.0,242.0 L 160.0,246.5 L 160.0,237.5 Z" fill="#2f527f"/>
+<line x1="170" y1="266" x2="154" y2="266" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 154.0,266.0 L 164.0,261.5 L 164.0,270.5 Z" fill="#a77b2d"/>
+<line x1="252" y1="242" x2="270" y2="242" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 270.0,242.0 L 260.0,246.5 L 260.0,237.5 Z" fill="#2f527f"/>
+<line x1="270" y1="266" x2="254" y2="266" stroke="#a77b2d" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 254.0,266.0 L 264.0,261.5 L 264.0,270.5 Z" fill="#a77b2d"/>
+<text x="72" y="302" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">after：指向后一个节点</text>
+<text x="72" y="328" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d">before：指向前一个节点</text>
+<rect x="72" y="346" width="312" height="88" rx="10" fill="#fffdf7" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="88" y="372" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">false → 插入顺序（默认）</text>
+<text x="88" y="398" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2c6e6a">true → 访问顺序</text>
+<text x="88" y="422" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">每次 get/put 把节点移到队尾</text>
+<text x="72" y="464" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#6b3f5e">类比：带前后绳的登记簿</text>
+<text x="72" y="490" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">非线程安全：并发读写会踩链表</text>
+<text x="72" y="516" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">并发本地缓存 → Caffeine</text>
+<rect x="428" y="128" width="470" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="444" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="458" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">② LRU：get 移尾，满了淘汰队头</text>
+<text x="456" y="196" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">重写一个方法，LinkedHashMap 就是 LRU</text>
+<text x="520" y="222" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">队头：最早</text>
+<text x="760" y="222" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2c6e6a">队尾：最新</text>
+<rect x="520" y="232" width="96" height="48" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="568" y="263" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">A</text>
+<rect x="640" y="232" width="96" height="48" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="688" y="263" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">B</text>
+<rect x="760" y="232" width="96" height="48" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="808" y="263" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">C</text>
+<line x1="616" y1="256" x2="638" y2="256" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 638.0,256.0 L 628.0,260.5 L 628.0,251.5 Z" fill="#2f527f"/>
+<line x1="736" y1="256" x2="758" y2="256" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 758.0,256.0 L 748.0,260.5 L 748.0,251.5 Z" fill="#2f527f"/>
+<text x="456" y="316" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">get(A) → 把 A 移到队尾</text>
+<rect x="520" y="328" width="96" height="48" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="568" y="359" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">B</text>
+<rect x="640" y="328" width="96" height="48" rx="8" fill="#fffdf7" stroke="#6b6353" stroke-width="1.3"/>
+<text x="688" y="359" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">C</text>
+<rect x="760" y="328" width="96" height="48" rx="8" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.4"/>
+<text x="808" y="359" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#a77b2d" text-anchor="middle">A</text>
+<line x1="616" y1="352" x2="638" y2="352" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 638.0,352.0 L 628.0,356.5 L 628.0,347.5 Z" fill="#2f527f"/>
+<line x1="736" y1="352" x2="758" y2="352" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 758.0,352.0 L 748.0,356.5 L 748.0,347.5 Z" fill="#2f527f"/>
+<text x="456" y="404" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">put(D) → size 4 &gt; cap 3</text>
+<text x="456" y="428" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">removeEldestEntry 返回 true → 淘汰 B</text>
+<rect x="456" y="440" width="418" height="96" rx="10" fill="#eef4e9" stroke="#a9bd97" stroke-width="1.3"/>
+<text x="472" y="462" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#4f6b3a">new LinkedHashMap&lt;&gt;(</text>
+<text x="472" y="484" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#4f6b3a">    cap, 0.75f, true)</text>
+<text x="472" y="506" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#4f6b3a">// 重写 removeEldestEntry(e)：</text>
+<text x="472" y="528" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#4f6b3a">    return size() &gt; cap;</text>
+<rect x="918" y="128" width="314" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="934" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="948" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">③ TreeMap：按 key 有序</text>
+<text x="942" y="196" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">红黑树：增删查 O(log n)</text>
+<line x1="1075" y1="240" x2="1005" y2="298" stroke="#2c6e6a" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1075" y1="240" x2="1145" y2="298" stroke="#2c6e6a" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1005" y1="298" x2="965" y2="356" stroke="#2c6e6a" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1005" y1="298" x2="1035" y2="356" stroke="#2c6e6a" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1145" y1="298" x2="1105" y2="356" stroke="#2c6e6a" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="1145" y1="298" x2="1175" y2="356" stroke="#2c6e6a" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="1075" cy="240" r="22" fill="#e7f2f1" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="1075" y="247" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#2c6e6a" text-anchor="middle">10</text>
+<circle cx="1005" cy="298" r="20" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="1005" y="305" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">5</text>
+<circle cx="1145" cy="298" r="20" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="1145" y="305" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">15</text>
+<circle cx="965" cy="356" r="18" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="965" y="363" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">3</text>
+<circle cx="1035" cy="356" r="18" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="1035" y="363" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">7</text>
+<circle cx="1105" cy="356" r="18" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="1105" y="363" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">12</text>
+<circle cx="1175" cy="356" r="18" fill="#fffdf7" stroke="#2c6e6a" stroke-width="1.5"/>
+<text x="1175" y="363" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732" text-anchor="middle">18</text>
+<text x="942" y="396" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">中序遍历结果就是升序</text>
+<text x="942" y="420" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732">亮点：范围查询</text>
+<rect x="942" y="430" width="266" height="62" rx="10" fill="#eef4e9" stroke="#a9bd97" stroke-width="1.3"/>
+<text x="958" y="456" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a">subMap / floorKey</text>
+<text x="958" y="480" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a">ceilingKey（相邻 key）</text>
+<text x="942" y="518" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d">key 须实现 Comparable</text>
+<text x="942" y="541" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">或构造时传入 Comparator</text>
+<rect x="48" y="566" width="720" height="140" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="64" y="584" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="78" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#2f527f">选型 &amp; 手写骨架</text>
+<text x="258" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">手写 LRU = HashMap + 双向链表，get/put O(1)</text>
+<rect x="72" y="616" width="196" height="52" rx="10" fill="#f6efdd" stroke="#d2b77e" stroke-width="1.3"/>
+<text x="170.0" y="648.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d" text-anchor="middle">LRU · 最近最少用</text>
+<rect x="282" y="616" width="196" height="52" rx="10" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="380.0" y="648.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f" text-anchor="middle">LFU · 看访问次数</text>
+<rect x="492" y="616" width="252" height="52" rx="10" fill="#eef4e9" stroke="#a9bd97" stroke-width="1.3"/>
+<text x="618.0" y="648.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a" text-anchor="middle">Caffeine（W-TinyLFU）</text>
+<text x="72" y="696" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">纯 LRU 怕全量扫描冲掉热数据 → 生产常用 LFU / W-TinyLFU</text>
+<rect x="786" y="566" width="446" height="140" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="802" y="584" width="4" height="24" rx="2" fill="#a5342e" stroke="#a5342e" stroke-width="0"/>
+<text x="816" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#a5342e">易错对照</text>
+<text x="814" y="638" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="638" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">removeEldestEntry 返回 true 才淘汰队头</text>
+<text x="814" y="664" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="664" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">accessOrder=true 时 get 也会改顺序</text>
+<text x="814" y="690" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="690" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">TreeMap 比较器需与 equals 一致</text>
+<line x1="56" y1="718" x2="1224" y2="718" stroke="#d9cdb4" stroke-width="1" stroke-linecap="round"/>
+<rect x="56" y="730" width="16" height="16" rx="3" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="80" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">主线 / 结构</text>
+<rect x="200" y="730" width="16" height="16" rx="3" fill="#a77b2d" stroke="#a77b2d" stroke-width="0"/>
+<text x="224" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">关键 / 高亮</text>
+<rect x="344" y="730" width="16" height="16" rx="3" fill="#2c6e6a" stroke="#2c6e6a" stroke-width="0"/>
+<text x="368" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">队列 / 树</text>
+<rect x="470" y="730" width="16" height="16" rx="3" fill="#6b3f5e" stroke="#6b3f5e" stroke-width="0"/>
+<text x="494" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">生活类比</text>
+<rect x="592" y="730" width="16" height="16" rx="3" fill="#4f6b3a" stroke="#4f6b3a" stroke-width="0"/>
+<text x="616" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">代码 / 结论</text>
+<rect x="736" y="730" width="16" height="16" rx="3" fill="#a5342e" stroke="#a5342e" stroke-width="0"/>
+<text x="760" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">易错 / 注意</text>
+</svg>

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">HashMap 线程不安全（JDK7 vs JDK8）· 知识图</title>
+<desc id="diagram-desc">三块主线：① JDK7 扩容用头插法，并发 transfer 时链表可能首尾相接成环，get/put 死循环、CPU 100%；② JDK8 改尾插避免成环，但两个线程都判断同一桶为空会互相覆盖丢数据，++size 非原子导致 size 失真；③ 线上用 top -Hp + jstack 定位到 HashMap.transfer 或持续扩容，再查 static/成员 HashMap 是否被多线程写，多线程映射换 ConcurrentHashMap，Hashtable / synchronizedMap 是全表一把锁。底部是 JDK7 与 JDK8 对照与三条易错对照。</desc>
+<rect x="0" y="0" width="1280" height="800" rx="12" fill="#f8f2e4" stroke="none" stroke-width="0"/>
+<rect x="24" y="24" width="1232" height="752" rx="18" fill="none" stroke="#d9cdb4" stroke-width="1.2"/>
+<text x="56" y="66" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="38" font-weight="700" fill="#1e2732">HashMap 线程不安全（JDK7 vs JDK8）· 知识图</text>
+<text x="56" y="100" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="400" fill="#4b5563">JDK7 头插成环 → 死循环 · JDK8 尾插 → 覆盖丢数据、size 失真</text>
+<rect x="1051.12" y="40" width="172.88" height="38" rx="19" fill="#f6efdd" stroke="#a77b2d" stroke-width="1.3"/>
+<text x="1137.56" y="65" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a77b2d" text-anchor="middle">JDK 7 vs JDK 8</text>
+<line x1="56" y1="114" x2="1224" y2="114" stroke="#d9cdb4" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="48" y="128" width="360" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="64" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="78" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">① JDK7：头插成环</text>
+<text x="72" y="196" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">扩容时把节点插到新桶队头</text>
+<rect x="72" y="218" width="72" height="40" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="108" y="245" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">A</text>
+<line x1="144" y1="238" x2="166" y2="238" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 166.0,238.0 L 156.0,242.5 L 156.0,233.5 Z" fill="#2f527f"/>
+<rect x="168" y="218" width="72" height="40" rx="8" fill="#edf2f8" stroke="#2f527f" stroke-width="1.3"/>
+<text x="204" y="245" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">B</text>
+<line x1="240" y1="238" x2="258" y2="238" stroke="#6b6353" stroke-width="2.0" stroke-linecap="round"/>
+<path d="M 258.0,238.0 L 248.0,242.5 L 248.0,233.5 Z" fill="#6b6353"/>
+<text x="264" y="244" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">null</text>
+<line x1="156" y1="262" x2="156" y2="288" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 156.0,288.0 L 151.5,278.0 L 160.5,278.0 Z" fill="#2f527f"/>
+<text x="170" y="283" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#2f527f">T1、T2 并发 transfer</text>
+<text x="72" y="316" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">新桶：两线程各插一次 → 成环</text>
+<rect x="90" y="328" width="84" height="44" rx="8" fill="#f9eae7" stroke="#a5342e" stroke-width="1.4"/>
+<text x="132" y="357" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">A</text>
+<rect x="290" y="328" width="84" height="44" rx="8" fill="#f9eae7" stroke="#a5342e" stroke-width="1.4"/>
+<text x="332" y="357" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#1e2732" text-anchor="middle">B</text>
+<line x1="174" y1="344" x2="288" y2="344" stroke="#a5342e" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 288.0,344.0 L 278.0,348.5 L 278.0,339.5 Z" fill="#a5342e"/>
+<line x1="290" y1="356" x2="176" y2="356" stroke="#a5342e" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 176.0,356.0 L 186.0,351.5 L 186.0,360.5 Z" fill="#a5342e"/>
+<text x="72" y="396" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">A.next = B，B.next = A → 环</text>
+<rect x="72" y="408" width="312" height="62" rx="10" fill="#f9eae7" stroke="#d6a49f" stroke-width="1.3"/>
+<text x="88" y="434" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">get / put 掉进环里绕圈</text>
+<text x="88" y="458" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">CPU 100%，线程卡死</text>
+<text x="72" y="498" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d">触发：并发 put 触发扩容</text>
+<text x="72" y="524" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#6b3f5e">类比：两工人抢同一个新柜子</text>
+<rect x="428" y="128" width="470" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="444" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="458" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">② JDK8：尾插不成环，但会丢数据</text>
+<text x="456" y="196" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">同一件事的两种坏法：看见空 → 互相覆盖</text>
+<text x="456" y="238" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#2f527f">T1</text>
+<rect x="492" y="214" width="176" height="36" rx="8" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="580.0" y="238.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732" text-anchor="middle">看到桶 3 为空</text>
+<line x1="668" y1="232" x2="690" y2="232" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 690.0,232.0 L 680.0,236.5 L 680.0,227.5 Z" fill="#2f527f"/>
+<rect x="694" y="214" width="176" height="36" rx="8" fill="#eef4e9" stroke="#a9bd97" stroke-width="1.3"/>
+<text x="782.0" y="238.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a" text-anchor="middle">写入 A</text>
+<text x="456" y="284" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">T2</text>
+<rect x="492" y="260" width="176" height="36" rx="8" fill="#edf2f8" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="580.0" y="284.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732" text-anchor="middle">也看到为空</text>
+<line x1="668" y1="278" x2="690" y2="278" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 690.0,278.0 L 680.0,282.5 L 680.0,273.5 Z" fill="#2f527f"/>
+<rect x="694" y="260" width="176" height="36" rx="8" fill="#f9eae7" stroke="#d6a49f" stroke-width="1.3"/>
+<text x="782.0" y="284.48" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e" text-anchor="middle">写入 B，覆盖 A</text>
+<text x="456" y="330" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">结果：A 丢了，size 只算到 1 个</text>
+<line x1="456" y1="346" x2="874" y2="346" stroke="#d9cdb4" stroke-width="1" stroke-linecap="round"/>
+<text x="456" y="372" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">++size 不是原子操作：两个线程都读到 1</text>
+<text x="456" y="398" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">都写回 2 → 实际 3 个元素，size 失真</text>
+<rect x="456" y="418" width="418" height="64" rx="10" fill="#eef4e9" stroke="#a9bd97" stroke-width="1.3"/>
+<text x="472" y="444" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#4f6b3a">尾插只解决成环，不解决并发</text>
+<text x="472" y="468" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4f6b3a">多线程映射 → ConcurrentHashMap</text>
+<text x="456" y="514" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">漏洞根因：判断桶空与写入不是一步</text>
+<text x="456" y="540" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#6b3f5e">类比：都看见空柜，后放的一件挤掉前一件</text>
+<rect x="918" y="128" width="314" height="424" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="934" y="148" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="948" y="170" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="22" font-weight="700" fill="#2f527f">③ 排查与替代</text>
+<rect x="942" y="190" width="266" height="64" rx="10" fill="#f6efdd" stroke="#d2b77e" stroke-width="1.3"/>
+<text x="958" y="214" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="400" fill="#a77b2d">top -Hp → jstack</text>
+<text x="958" y="238" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a77b2d">CPU 100% 先看线程栈</text>
+<line x1="1075" y1="258" x2="1075" y2="278" stroke="#2f527f" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M 1075.0,278.0 L 1070.5,268.0 L 1079.5,268.0 Z" fill="#2f527f"/>
+<rect x="942" y="282" width="266" height="64" rx="10" fill="#fffdf7" stroke="#9db2cc" stroke-width="1.3"/>
+<text x="958" y="306" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">卡在 HashMap.transfer</text>
+<text x="958" y="330" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">（JDK7）或持续扩容</text>
+<text x="942" y="374" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">再查：static / 成员变量</text>
+<text x="942" y="398" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">是否被多个线程写入</text>
+<text x="942" y="434" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#1e2732">多线程怎么换？</text>
+<rect x="942" y="446" width="266" height="48" rx="10" fill="#eef4e9" stroke="#a9bd97" stroke-width="1.3"/>
+<text x="1075.0" y="476.48" font-family="'JetBrains Mono','Noto Sans SC','Cascadia Code','Consolas','DejaVu Sans Mono',monospace" font-size="18" font-weight="700" fill="#4f6b3a" text-anchor="middle">ConcurrentHashMap</text>
+<text x="942" y="514" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">一把全表锁：读读也互斥</text>
+<text x="942" y="538" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#a5342e">遍历仍要外部加锁</text>
+<rect x="48" y="566" width="720" height="140" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="64" y="584" width="4" height="24" rx="2" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="78" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#2f527f">JDK7 vs JDK8 一表对照</text>
+<text x="88" y="632" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">对比项</text>
+<text x="260" y="632" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#2f527f">JDK7</text>
+<text x="520" y="632" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a77b2d">JDK8</text>
+<line x1="72" y1="640" x2="744" y2="640" stroke="#d9cdb4" stroke-width="1" stroke-linecap="round"/>
+<text x="88" y="666" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">插入方式</text>
+<text x="260" y="666" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">头插（插到队头）</text>
+<text x="520" y="666" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">尾插（插到队尾）</text>
+<text x="88" y="692" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">并发扩容</text>
+<text x="260" y="692" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">成环 → 死循环</text>
+<text x="520" y="692" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">丢数据 / size 失真</text>
+<rect x="786" y="566" width="446" height="140" rx="14" fill="#fbf7ee" stroke="#c3b393" stroke-width="1.4"/>
+<rect x="802" y="584" width="4" height="24" rx="2" fill="#a5342e" stroke="#a5342e" stroke-width="0"/>
+<text x="816" y="605" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" fill="#a5342e">易错对照</text>
+<text x="814" y="638" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="638" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">JDK8 就安全了？丢数据、size 不准仍在</text>
+<text x="814" y="664" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="664" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">synchronizedMap：全表锁，读读互斥</text>
+<text x="814" y="690" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="700" fill="#a5342e">✗</text>
+<text x="836" y="690" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#1e2732">HashMap 允许 null key；CHM 不允许</text>
+<line x1="56" y1="718" x2="1224" y2="718" stroke="#d9cdb4" stroke-width="1" stroke-linecap="round"/>
+<rect x="56" y="730" width="16" height="16" rx="3" fill="#2f527f" stroke="#2f527f" stroke-width="0"/>
+<text x="80" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">主线 / 线程动作</text>
+<rect x="236" y="730" width="16" height="16" rx="3" fill="#a77b2d" stroke="#a77b2d" stroke-width="0"/>
+<text x="260" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">关键结论 / 排查</text>
+<rect x="416" y="730" width="16" height="16" rx="3" fill="#6b3f5e" stroke="#6b3f5e" stroke-width="0"/>
+<text x="440" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">生活类比</text>
+<rect x="538" y="730" width="16" height="16" rx="3" fill="#a5342e" stroke="#a5342e" stroke-width="0"/>
+<text x="562" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">并发故障</text>
+<rect x="660" y="730" width="16" height="16" rx="3" fill="#4f6b3a" stroke="#4f6b3a" stroke-width="0"/>
+<text x="684" y="745" font-family="'JetBrains Mono','Noto Sans SC','PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="18" font-weight="400" fill="#4b5563">替代方案</text>
+</svg>
